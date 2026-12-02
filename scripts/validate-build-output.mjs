@@ -182,8 +182,15 @@ for (const post of posts) {
   const total = Array.isArray(post.series?.parts) ? post.series.parts.length : 1;
   if (total > 1) {
     const nextPath = pagePath(post, 2);
-    if (!baseHtml.includes(`href="${nextPath}"`)) {
-      throw new Error(`Base page missing next-content link: ${basePath}`);
+    const actions = baseHtml.match(/<div class="series-actions">[\s\S]*?<\/div>/)?.[0] || '';
+    if (!actions.includes('href="#compact-full-guide"') || actions.includes(`href="${nextPath}"`)) {
+      throw new Error(`Complete guide still uses continuation-first navigation: ${basePath}`);
+    }
+    if (post.officialCta && !actions.includes(`href="${escapeHtml(post.officialCta.href)}"`)) {
+      throw new Error(`Complete guide lost its official action: ${basePath}`);
+    }
+    if (/<link\s+rel="next"[^>]*>/i.test(baseHtml)) {
+      throw new Error(`Complete guide must not declare a duplicate next page: ${basePath}`);
     }
   }
 
