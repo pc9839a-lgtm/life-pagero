@@ -110,6 +110,8 @@ const steps = [
   ['node', ['scripts/verify-no-tenping.mjs']],
   ['node', ['scripts/verify-adsense-content-first.mjs']],
   ['node', ['scripts/verify-disability-child-benefit-tool.mjs']],
+  // Must run last: guard every generated HTML ad loader against local and preview traffic.
+  ['node', ['scripts/guard-production-ads.mjs']],
 ];
 
 console.log(`[build] PUBLIC_SITE_URL=${canonicalSiteUrl}`);
