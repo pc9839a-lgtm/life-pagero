@@ -5,6 +5,8 @@ const ROOT = path.resolve('content/posts');
 const files = fs.readdirSync(ROOT, { recursive: true }).filter(x => x.endsWith('.json') && !x.startsWith('.')).sort();
 const rows = [];
 const paragraphIndex = new Map();
+const publishedParagraphIndex = new Map();
+const publishedRows = [];
 const today = new Date();
 const dateAge = date => {
   const val = Date.parse(date || '');
@@ -16,6 +18,23 @@ for (const file of files) {
   const doc = JSON.parse(fs.readFileSync(p, 'utf8'));
   const body = String(doc.body || '').trim();
   const sources = Array.isArray(doc.sources) ? doc.sources : [];
+  // The page builder renders series.parts, not the independent source body.
+  // Report this separately from the existing source-quality gate.
+  if (!doc.noindex) {
+    const parts = Array.isArray(doc.series?.parts) ? doc.series.parts : [];
+    const published = parts.length ? parts.map(part=>String(part.body||'')) : [body];
+    const joined = published.join('\n\n');
+    const normalized = joined.split(/\n\s*\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>=90&&!x.startsWith('#'));
+    for (const paragraph of new Set(normalized)) {
+      if (!publishedParagraphIndex.has(paragraph)) publishedParagraphIndex.set(paragraph,new Set());
+      publishedParagraphIndex.get(paragraph).add(file);
+    }
+    publishedRows.push({file,slug:doc.slug,title:doc.title,rendered_chars:joined.length,part_count:parts.length,
+      part_lengths:published.map(x=>x.length),within_article_repeated_paragraphs:normalized.length-new Set(normalized).size,
+      reviewed_at:doc.reviewedAt||null,missing_source_check_dates:sources.filter(s=>dateAge(s.checkedAt)===null).length,
+      old_source_check_dates:sources.filter(s=>(dateAge(s.checkedAt)??-1)>120).length});
+  }
+
   const allParagraphs = body.split(/\n\s*\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
   for (const paragraph of allParagraphs) {
     if (paragraph.length < 90 || paragraph.startsWith('#')) continue;
@@ -51,6 +70,19 @@ for (const row of rows) {
   row.issue_count = row.issues.length;
 }
 rows.sort((a,b) => b.issue_count-a.issue_count || a.chars-b.chars);
+const publishedDuplicates = [...publishedParagraphIndex.entries()].filter(([,files])=>files.size>1)
+  .map(([paragraph,files])=>({excerpt:paragraph.slice(0,180),files:[...files]}));
+const foodPath=path.resolve('content/food-guides.json');
+const food=JSON.parse(fs.readFileSync(foodPath,'utf8'));
+const foodRows=(food.guides||[]).map(guide=>({slug:guide.slug,title:guide.title,sections:guide.sections?.length||0,
+  source_count:guide.sources?.length||0,faq_count:guide.faq?.length||0,
+  explicit_review_or_update:guide.reviewedAt||guide.updatedAt||null,
+  // Missing explicit review date is a triage signal, never fabricate a date.
+  missing_explicit_review_or_update:!(guide.reviewedAt||guide.updatedAt)}));
+const publishedAudit={scope:'Rendered series source and food inventory; requires human source verification',series_count:publishedRows.length,
+  cross_article_repeated_paragraphs:publishedDuplicates,series:publishedRows,food_count:foodRows.length,food:foodRows};
+fs.writeFileSync('published-content-quality-report.json',JSON.stringify(publishedAudit,null,2),'utf8');
+console.log('[published-content] '+publishedRows.length+' guides; '+publishedDuplicates.length+' cross-article repeated paragraphs; '+foodRows.length+' food guides; '+foodRows.filter(g=>g.missing_explicit_review_or_update).length+' food guides without explicit review/update date');
 const summary = {
   scope:'Automated editorial triage, not an AdSense decision or plagiarism verification',
   article_count:rows.length,
