@@ -156,6 +156,12 @@ function actions(post, part, pageNumber, total) {
   const nextPath = pageNumber < total ? pagePath(post, pageNumber + 1) : '';
   const official = post.officialCta;
 
+  // The first URL already contains all three authored sections. Do not send
+  // readers to duplicate continuation pages after they finish the full guide.
+  if (pageNumber === 1) {
+    return `<div class="series-actions"><a class="wp-button-secondary" href="#compact-full-guide">본문 처음으로</a>${official ? `<a class="wp-button" href="${escapeHtml(official.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(official.label)}</a>` : ''}</div>`;
+  }
+
   if (pageNumber < total) {
     return `<div class="series-actions">${previousPath ? `<a class="wp-button-secondary" href="${previousPath}">이전 내용</a>` : '<span aria-hidden="true"></span>'}<a class="wp-button series-next" href="${nextPath}">${escapeHtml(part.nextLabel || '다음 내용 확인하기')} <span aria-hidden="true">→</span></a></div>`;
   }
@@ -220,7 +226,7 @@ function replaceMeta(html, post, part, pageNumber, total) {
   const description = indexable ? post.description : part.description;
   const imagePart = indexable ? post.series.parts[0] : part;
   const previous = pageNumber > 1 ? `<link rel="prev" href="${canonical(pagePath(post, pageNumber - 1))}">` : '';
-  const next = pageNumber < total ? `<link rel="next" href="${canonical(pagePath(post, pageNumber + 1))}">` : '';
+  const next = pageNumber > 1 && pageNumber < total ? `<link rel="next" href="${canonical(pagePath(post, pageNumber + 1))}">` : '';
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = replaceSingleTag(html, /<meta\s+name="description"[^>]*>/, `<meta name="description" content="${escapeHtml(description)}">`);
@@ -265,4 +271,4 @@ for (const post of seriesPosts) {
   post.series.parts.forEach((part, index) => writePage(post, part, index + 1, total, baseHtml));
 }
 
-console.log(`Built ${seriesPosts.length} article series with one distinct section per page, indexable first pages, and clean noindex continuations.`);
+console.log(`Built ${seriesPosts.length} article series with complete canonical articles, direct official-source actions, and preserved noindex legacy continuations.`);
