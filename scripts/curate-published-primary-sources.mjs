@@ -324,6 +324,62 @@ if(changed.length!==18)throw Error('All 18 source rows must be audited');
   console.log('[used-car-cost] updated existing three-part article; law-based tax scenarios and six official records');
 }
 
+
+// The repository file is a legacy stub. Edit the hydrated canonical series,
+// after existing source curation, without discarding any published section.
+{
+  const entry=bySlug.get('early-scrappage-guide');
+  if(!entry||entry.post.category!=='support'||entry.post.slug!=='early-scrappage-guide'||entry.post.noindex||entry.post.series?.parts?.length!==3)throw Error('Expected hydrated early scrappage guide');
+  const {file,post}=entry;
+  const date='2026-12-03';
+  const official='https://www.mecar.or.kr/lpm/info/oldCarEarlyScrapping.do';
+  const ministry='https://mcee.go.kr/home/web/board/read.do?boardCategoryId=&boardId=1841450&boardMasterId=939&decorator=&maxIndexPages=10&maxPageItems=10&menuId=10598&orgCd=&pagerOffset=360&searchKey=&searchValue=';
+  const rates='https://mcee.go.kr/mamo/web/index.do?menuId=16216';
+  const gyeonggi='https://www.gg.go.kr/contents/contents.do?ciIdx=884&menuId=2559';
+  function calculate(grade,value,qualifyingPurchase){
+    if(![4,5].includes(grade)||!Number.isSafeInteger(value)||value<0)throw Error('Invalid estimate input');
+    const cap=grade===4?8000000:3000000;
+    const first=Math.min(cap,Math.round(value*(grade===4?70:100)/100));
+    const second=grade===4&&qualifyingPurchase?Math.min(cap-first,Math.round(value*30/100)):0;
+    return [first,second,first+second];
+  }
+  const fixtures=[[4,2000000,true,1400000,600000,2000000],[4,5000000,false,3500000,0,3500000],[4,10000000,true,7000000,1000000,8000000],[5,4000000,true,3000000,0,3000000],[5,1500000,false,1500000,0,1500000],[4,15000000,true,8000000,0,8000000]];
+  for(const [g,v,p,f,s,t] of fixtures)if(JSON.stringify(calculate(g,v,p))!==JSON.stringify([f,s,t]))throw Error('Scrappage arithmetic fixture');
+  const won=n=>n.toLocaleString('en-US')+'원';
+  const rows=[[4,2000000,false],[4,2000000,true],[4,5000000,true],[4,10000000,true],[5,1500000,false],[5,4000000,false]].map(([g,v,p])=>'| '+[g+'등급',won(v),p?'요건 충족 차량 구매':'추가 구매지원 없음',...calculate(g,v,p).map(won)].join(' | ')+' |').join('\n');
+  const sections=[
+    '## 2026년 5등급 지원 종료와 4등급 변경사항\n\n'
+    +'기후에너지환경부의 2026년 사업 발표에 따르면 배출가스 5등급 자동차의 조기폐차와 5등급 경유차의 매연저감장치 지원은 2026년을 마지막으로 종료됩니다. 4등급 경유차 사업은 지속되지만 구매지원 방식이 바뀌었습니다. 특히 총중량 3.5톤 미만 4등급 경유차는 폐차 기본지원 70%와 요건을 충족한 전기·수소·하이브리드 차량 구매지원 30%로 나뉩니다. 휘발유차·가스차 구매만으로는 이 30%를 받을 수 없습니다. 5등급은 경유 외 연료 자동차도 대상 범위에 포함되지만 건설기계는 별도 기준을 적용합니다. [기후에너지환경부 2026년 사업 개편 발표]('+ministry+')를 확인하세요.\n\n'
+    +'2026년 12월 3일 기준으로 사업연도 종료와 지자체 실제 접수 종료는 같은 날짜가 아닙니다. 연말까지 정부 사업이 존재한다고 해서 신규 접수가 가능하다는 뜻은 아닙니다. 이미 접수 마감 또는 예산 소진된 지역이 있으므로 [배출가스 종합전산시스템의 지자체 공고 조회]('+official+')에서 등록 지역의 최신 변경 공고를 확인하세요. 접수, 폐차 및 청구 마감일은 각각 따로 확인해야 합니다. 2027년 지원조건은 별도 공고가 나오기 전 확정하지 않습니다.',
+    '## 2026년 차종별 보조금 상한과 지원금 계산 사례\n\n'
+    +'총중량 3.5톤 미만 자동차 기준으로 5등급은 기본 100%, 합산 상한 300만원이며 일반 차량구매 2차 지원은 없습니다. 4등급 경유차는 기본 70%, 인정되는 구매 30%, 합산 상한 800만원입니다. 보험개발원의 2026년 1분기 차량기준가액을 사용하므로 중고차 판매시세나 폐차장 매입가격을 그대로 넣으면 안 됩니다.\n\n'
+    +'| 배출가스 등급 | 가정한 차량기준가액 | 구매 조건 | 1차 기본 | 2차 구매 | 예상 합계 |\n| --- | --- | --- | --- | --- | --- |\n'+rows+'\n\n'
+    +'이 표는 추가 우대금과 전기차 구매보조금을 제외한 단순 계산입니다. 상한 800만원은 기본·구매 지원을 합친 한도이며, 지급 보장액이 아닙니다. 4등급 차량기준가액 1,000만원이면 기본지원 700만원, 구매지원은 상한까지 남은 100만원이 계산상 최대입니다. 저소득층 또는 소상공인 추가지원은 요건 충족 시 100만원으로 중복 적용되지 않으며 전체 상한 이내에서 계산합니다. 5등급 3.5톤 미만 저감장치 부착 불가 차량의 별도 추가지원 역시 상한 내 적용합니다. [수도권대기환경청 공식 지원율]('+rates+')에서 대상 조건을 확인하세요.\n\n'
+    +'3.5톤 이상 차량은 배기량 구간별 상한을 따로 봐야 합니다. 3,500cc 이하·3,500cc 초과 5,500cc 이하·5,500cc 초과 7,500cc 이하·7,500cc 초과의 순서로 5등급은 각각 440·750·1,100·3,000만원, 4등급은 720·1,600·2,400·7,800만원입니다. 대형차의 기본 100%, 구매지원 신차 200% 또는 중고차 100%는 해당 구매요건을 충족하는 경우에 한하며 합산 상한을 넘을 수 없습니다. 건설기계는 별도 상한입니다. [경기도 공식 차종별 지원기준]('+gyeonggi+')을 확인하세요.',
+    '## 신청 전 확인서류와 폐차 이후 청구 체크리스트\n\n'
+    +'차량의 사용본거지 등록 이력(통상 6개월 이상), 검사 유효기간과 관능검사 적합 여부, 정상가동 판정, 저감장치 이력, 최종 소유기간, 환경개선부담금 납부 여부를 먼저 확인합니다. 중앙 안내와 지역의 추가 조건이 다를 수 있습니다. 3.5톤 미만도 일부 지자체는 6개월 소유를 요구하므로 차량 등록기간만 충족했다고 판단하지 마세요. 저감장치 부착 이력의 예외도 공고에서 확인해야 합니다.\n\n'
+    +'대상 확인 신청 → 지급대상 확인서 → 차량 정상가동 확인 → 폐차·말소 → 기본 보조금 청구 → 해당하는 경우 구매증빙 및 2차 청구 순서를 지킵니다. 공고상 별도 승인받은 선폐차 절차가 없는 상태에서 먼저 해체하거나 말소하지 마세요. 차주가 바뀌는 경우에도 지원에 영향이 있으므로 신청 중 명의변경은 담당기관에 먼저 확인합니다. 대상확인서에 적힌 기한을 기록하고, 기한 연장이 필요한 경우 만료 전에 승인 절차를 확인하세요. 자동차환경협회 등 공고에 명시된 접수처에 제출할 서류와 본인 계좌를 확인하되 일반 상담을 이유로 개인정보를 불필요하게 전송하지 마세요.'
+  ];
+  for(let i=0;i<sections.length;i++){
+    const text=sections[i],heading=text.split('\n')[0];
+    for(const target of [post,post.series.parts[i]])if(!String(target.body||'').includes(heading))target.body=String(target.body||'').trimEnd()+'\n\n'+text+'\n';
+  }
+  const records=[['자동차배출가스 종합전산시스템 조기폐차 자격·절차·지역공고',official],['기후에너지환경부 2026년 5등급 지원 종료 및 4등급 구매지원 개편',ministry],['수도권대기환경청 운행차 보조금 지원율 및 상한',rates],['경기도 차종별 보조금 및 추가지원 기준',gyeonggi]].map(([name,url])=>({name,url,checkedAt:date}));
+  post.sources=[...new Map([...(post.sources||[]).filter(s=>!['https://www.mecar.or.kr/','https://www.me.go.kr/'].includes(s.url)),...records].map(s=>[s.url,s])).values()];
+  post.title='2026 노후차 조기폐차 지원금 계산·4등급·5등급 신청조건';
+  post.description='2026년 5등급 조기폐차 지원 마지막 해. 3.5톤 미만 4등급 최대 800만원, 5등급 최대 300만원의 실제 차량가액별 계산과 구매지원·신청절차를 확인하세요.';
+  post.keyPoints=['2026년은 5등급 자동차 조기폐차 지원의 마지막 해입니다. 지역별 접수기간과 예산은 별도로 확인합니다.','3.5톤 미만 4등급 경유차는 기본 70%와 요건 충족 구매 30%, 합산 최대 800만원입니다. 5등급은 기본 100%, 상한 300만원입니다.','지급대상 확인과 정상가동 판정 후 폐차·말소하고 기본·구매 보조금의 청구기한을 각각 확인해야 합니다.'];
+  const faq={question:'2026년 4등급 경유차를 폐차하고 휘발유차를 사면 구매 보조금도 받나요?',answer:'총중량 3.5톤 미만 4등급 경유차의 2차 지원은 전기·수소·하이브리드 차량 구매요건을 충족해야 합니다. 휘발유차·가스차 구매만으로는 30% 구매지원 대상이 아닙니다.'};
+  if(!post.faqs.some(f=>f.question===faq.question))post.faqs.push(faq);
+  post.officialCta={label:'조기폐차 대상·지자체 공고 확인',href:official};
+  post.updatedAt=date;
+  // Preserve older article-level review date: this change verifies the new
+  // 2026 rules and calculation sections, not all historical paragraphs.
+  if(post.series.parts.some((p,i)=>!p.body.includes(sections[i].split('\n')[0])))throw Error('Missing scrappage section');
+  fs.writeFileSync(file,JSON.stringify(post,null,2)+'\n','utf8');
+  console.log('[scrappage-2026] PASS six calculation cases, current policy and existing three-part guide');
+}
+
 console.log('SOURCE_PRECISION_SUMMARY',JSON.stringify({
   articlesReviewed:changed.length,
   redundantAgencyHomepagesRetired:changed.reduce((n,x)=>n+x.removed,0),
