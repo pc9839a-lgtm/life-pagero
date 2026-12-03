@@ -47,6 +47,7 @@ const PROTECTED_EDITORIAL_POSTS = new Set([
   // to hydrate, then repair the citation in retire-superseded-citations.mjs.
   'content/posts/support/unemployment-benefit-eligibility-2026.json',
   'content/posts/support/low-income-diaper-formula-support-2026.json',
+  'content/posts/car/license-plate-replacement.json',
 ]);
 
 
