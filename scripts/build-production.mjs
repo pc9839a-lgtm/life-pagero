@@ -78,6 +78,7 @@ const steps = [
   ['node', ['scripts/add-disability-child-benefit-tool.mjs']],
   ['node', ['scripts/add-article-section-navigation.mjs']],
   ['node', ['scripts/add-inspection-date-tool.mjs']],
+  ['node', ['scripts/add-housing-benefit-tool.mjs']],
   ['node', ['scripts/verify-editorial-life.mjs']],
   ['node', ['scripts/verify-life-visual-consistency.mjs']],
   ['node', ['scripts/verify-today-server-first.mjs']],
