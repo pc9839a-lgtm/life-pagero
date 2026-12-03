@@ -49,6 +49,7 @@ const PROTECTED_EDITORIAL_POSTS = new Set([
   'content/posts/support/low-income-diaper-formula-support-2026.json',
   'content/posts/car/license-plate-replacement.json',
   'content/posts/support/durunuri-social-insurance-support-2026.json',
+  'content/posts/support/ev-charger-installation-subsidy-2026.json',
 ]);
 
 
