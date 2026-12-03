@@ -257,6 +257,73 @@ for (const [slug, retireUrls] of expectedHome.entries()) {
   console.log('SOURCE_PRECISION',JSON.stringify(changed.at(-1)));
 }
 if(changed.length!==18)throw Error('All 18 source rows must be audited');
+
+// Update only the fully hydrated three-part used-car guide. The Git source
+// is a legacy standalone stub, so do not protect it against bundle hydration.
+{
+  const entry=bySlug.get('used-car-transfer-cost');
+  if(!entry || entry.post.slug!=='used-car-transfer-cost' || entry.post.category!=='car'
+      || entry.post.noindex || entry.post.series?.parts?.length!==3) {
+    throw Error('Expected hydrated canonical used-car transfer cost guide');
+  }
+  const {file,post}=entry;
+  const date='2026-12-03';
+  const taxLaw='https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033398303';
+  const baseLaw='https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1032970253';
+  const reliefLaw='https://law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1018475205';
+  const localTax='https://www.busan.go.kr/car/crtaxacquisition';
+  const sealLaw='https://www.law.go.kr/lsInfoP.do?lsiSeq=269385&viewCls=lsRvsDocInfoR';
+  const calculator='https://www.car365.go.kr/ccpt/schdcar/trde/regCstCalcView.do?_menuId=M630403000&moblYn=Y';
+  const tax=(base,basisPoints,relief=0)=>Math.max(0,Math.round(base*basisPoints/10000)-relief);
+  const examples=[5000000,10000000,20000000,30000000];
+  const won=n=>n.toLocaleString('en-US')+'원';
+  const rows=examples.map(base=>[base,tax(base,700),tax(base,500),tax(base,400),tax(base,400,750000)].map(won).join(' | ')).map(row=>'| '+row+' |').join('\n');
+  if(tax(10000000,700)!==700000 || tax(12000000,700)!==840000 || tax(20000000,400,750000)!==50000 || tax(18750000,400,750000)!==0)throw Error('Used-car tax fixture mismatch');
+  const sections=[
+    '## 2026년 중고차 취득세 계산표: 차종별 세율 비교\n\n'
+    +'일반적인 매매에 따른 취득세 표준세율은 비영업용 일반 승용차 7%, 비영업용 일반 승합·화물차 5%, 경자동차 및 일반 영업용 자동차 4%입니다. 특수한 취득 유형과 감면은 별도입니다. 아래 표는 거래금액이 아니라 최종 과세표준이 확정되었다고 가정해 계산한 취득세만 비교합니다.\n\n'
+    +'| 과세표준 | 승용 7% | 승합·화물 5% | 경차 4% 감면 전 | 비영업용 경승용 감면 후 |\n| --- | --- | --- | --- | --- |\n'+rows+'\n\n'
+    +'비영업용 경형 승용자동차가 법정 감면 요건을 충족하면 2027년 12월 31일까지 취득세 75만원 한도로 감면됩니다. 4% 기준 과세표준 1,875만원까지는 취득세가 0원이고, 초과분에는 감면 적용 후 세금이 남습니다. 취득 후 1년 이내 영업용 사용 시 추징 규정이 있으므로 용도 변경에도 유의하세요. 예시는 공채·등록면허세·인지·증지·번호판·대행료를 포함하지 않으며 다른 감면은 적용하지 않았습니다. [지방세법 제12조]('+taxLaw+')와 [지방세특례제한법 제67조]('+reliefLaw+')를 확인하세요.',
+    '## 실제 매매가격과 과세표준이 다를 때의 계산 사례\n\n'
+    +'정상적인 차량 매매는 사실상 취득가격을 기준으로 하되 신고가격이 시가표준액보다 낮거나 표시되지 않으면 시가표준액이 적용되는 것이 원칙입니다. 예외가 인정되는 차량은 관할 등록관청의 판단을 받아야 합니다. 일반 비영업용 승용차를 1,000만원에 매매하고 시가표준액이 1,200만원인 가정에서는 과세표준 1,200만원 × 7% = 84만원입니다. 매매가격만 곱한 70만원과 14만원 차이가 납니다. [지방세법 제10조의5]('+baseLaw+') 및 [부산시 취득세 공식 안내]('+localTax+')를 확인하세요.\n\n'
+    +'공채 비용도 액면 매입액과 즉시 할인 매도 손실을 구분해야 합니다. 예를 들어 매입 대상 채권이 60만원이고 할인율이 5%라는 가정이라면 즉시 할인 매도 손실은 3만원입니다. 같은 차량의 취득세가 84만원이고 기타 등록비를 3만원으로 가정하면 즉시 할인 방식의 예상 지출은 90만원, 채권 보유 방식의 초기 지출은 147만원입니다. 두 계산은 실제 채권 매입률·할인율이나 지역별 수수료를 제시한 것이 아닙니다. 채권 보유 시 액면액은 만기 상환 대상 자산이므로 즉시 매도 비용과 동일하게 취급하지 마세요. [자동차365 등록비용 간편계산]('+calculator+')에서 등록 지역을 선택한 뒤 당일 할인 조건과 면제 여부를 확인하세요.',
+    '## 등록 견적서에서 중복 비용과 선택 비용을 확인하는 사례\n\n'
+    +'견적서의 취득세와 실제 고지서 금액, 공채 액면가와 할인 손실, 증지·인지, 번호판 신규 제작·부착비, 선택 대행료를 구분해 확인하세요. 기존 번호판을 계속 쓰는 거래라면 새 번호판 제작비가 필요한 사유를 물어보고, 2025년 2월 21일부터 번호판 신규 봉인 의무가 폐지됐으므로 봉인을 필수 비용으로 안내하지 않습니다. [자동차관리법 관련 개정 규칙]('+sealLaw+')을 확인하세요. 직접 이전과 대행 이전의 총액을 비교할 때는 실제 세금 납부액과 선택 서비스 비용을 같은 기준으로 대조해야 합니다. 견적 단계의 예상 비용을 확정 세액으로 해석하지 마세요.'
+  ];
+  for(let i=0;i<sections.length;i++){
+    const body=sections[i],heading=body.split('\n')[0];
+    for(const target of [post,post.series.parts[i]]){
+      if(!String(target.body||'').includes(heading))target.body=String(target.body||'').trimEnd()+'\n\n'+body+'\n';
+    }
+  }
+  // Only remove the obsolete mandatory-seal cost wording, not legitimate
+  // historical or optional references.
+  for(const target of [post,...post.series.parts]){
+    target.body=target.body.replaceAll('번호판 제작·봉인 등','번호판 제작·부착 등');
+  }
+  const records=[
+    ['지방세법 제12조: 차량 취득세 표준세율',taxLaw],
+    ['지방세법 제10조의5: 차량 과세표준',baseLaw],
+    ['지방세특례제한법 제67조: 비영업용 경형 승용차 감면',reliefLaw],
+    ['부산광역시 차량등록사업소 취득세 과세표준·세율',localTax],
+    ['국가법령정보센터 번호판 봉인제 폐지 개정 규칙',sealLaw],
+    ['자동차365 중고차 등록비용 계산 및 공채 할인 안내',calculator],
+  ].map(([name,url])=>({name,url,checkedAt:date}));
+  post.sources=[...new Map([...post.sources,...records].map(s=>[s.url,s])).values()];
+  post.title='중고차 이전비용 계산: 취득세 7%·경차 감면·공채 (2026)';
+  post.description='2026년 중고차 이전비용을 차종별 취득세 7%·5%·4%, 경차 75만원 감면, 과세표준과 공채 할인 사례로 계산하고 등록 수수료를 구분합니다.';
+  post.keyPoints=[...post.keyPoints.slice(0,2),'일반 비영업용 승용차의 표준세율은 7%이며, 감면 대상 비영업용 경형 승용차는 2027년 말까지 취득세 75만원 한도 감면을 받을 수 있습니다.'];
+  const question='중고차 매매가격 1,000만원이면 취득세는 무조건 70만원인가요?';
+  if(!post.faqs.some(f=>f.question===question))post.faqs.push({question,answer:'아닙니다. 일반 비영업용 승용차의 과세표준이 1,000만원이면 표준세율 7%로 70만원이지만, 시가표준액 1,200만원이 적용되는 경우 84만원입니다. 감면과 공채 등은 별도로 확인하세요.'});
+  post.officialCta={...post.officialCta,href:calculator};
+  post.updatedAt=date;
+  // This is a targeted tax-law and calculation review, not a claim that
+  // every older sentence or external link was reverified on this date.
+  if(post.series.parts.some((part,i)=>!part.body.includes(sections[i].split('\n')[0])))throw Error('Used-car guide missing reviewed calculation section');
+  fs.writeFileSync(file,JSON.stringify(post,null,2)+'\n','utf8');
+  console.log('[used-car-cost] updated existing three-part article; law-based tax scenarios and six official records');
+}
+
 console.log('SOURCE_PRECISION_SUMMARY',JSON.stringify({
   articlesReviewed:changed.length,
   redundantAgencyHomepagesRetired:changed.reduce((n,x)=>n+x.removed,0),
