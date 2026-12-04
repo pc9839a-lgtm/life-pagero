@@ -94,13 +94,13 @@ check(!home.includes('class="life-home-more-services"'),
 const other=home.match(/<section class="life-home-other-services"[\s\S]*?<\/section>/)?.[0]||'';
 check((other.match(/<a href=/g)||[]).length===6,
   'six additional links required in full directory');
-const secondaryRoutes=['/finance/markets/','/finance/mortgage-calculator/','/food/',
+const secondaryRoutes=['/finance/markets/','/finance/mortgage-calculator/','/food/','/deals/',
   readiness.events?'/events/':'/car/car-inspection-period/',
   readiness.realEstate?'/car/':'/support/basic-pension-2026/'];
 for(const route of secondaryRoutes)
   check(other.includes('href="'+route+'"'),'directory destination missing: '+route);
 const primaryRoutes=['/today/','/finance/savings/','/finance/loan-payment/',
-  '/deals/','/support/',readiness.realEstate?'/real-estate/':'/car/'];
+  '/support/housing-benefit-2026/#life-housing-benefit-tool','/support/',readiness.realEstate?'/real-estate/':'/car/'];
 for(const route of primaryRoutes) {
   check(home.includes('class="life-home-service-card" href="'+route+'"'),
     'homepage portal shortcut missing: '+route);
@@ -139,10 +139,24 @@ check(!editorialRows.includes('life-home-spot-thumb life-home-spot-'),
 check(home.includes('class="life-home-tool-section"') &&
   home.includes('id="life-tool-title"'),
   'working calculator panel missing');
-for(const route of ['/finance/loan-payment/','/finance/savings-calculator/','/tools/car-cost/']){
+for(const route of ['/finance/loan-payment/','/finance/savings-calculator/','/tools/car-cost/',
+  '/support/housing-benefit-2026/#life-housing-benefit-tool',
+  '/car/car-inspection-period/#life-inspection-date-tool',
+  '/support/disabled-child-allowance-2026/#life-disabled-child-benefit-tool']){
   check(home.includes('class="life-home-tool-link" href="'+route+'"'),
     'calculator entry missing: '+route);
 }
+check(home.indexOf('class="life-home-tool-section"')<directoryPosition,
+  'working calculators must appear before additional service directory');
+check(!home.includes('class="life-home-service-card" href="/deals/"'),
+  'affiliate shopping must not take a primary service slot');
+check((home.match(/class="life-home-tool-link"/g)||[]).length===6,
+  'six existing working tool destinations required');
+for(const [file,id] of [
+  ['support/housing-benefit-2026/index.html','life-housing-benefit-tool'],
+  ['car/car-inspection-period/index.html','life-inspection-date-tool'],
+  ['support/disabled-child-allowance-2026/index.html','life-disabled-child-benefit-tool']
+])check(read(file).includes('id="'+id+'"'),'homepage calculator anchor missing '+file);
 check(!home.includes('class="modern-sponsored-area"'),
   'Retired sponsor section must be fully removed from homepage');
 const editorialStyle=read('life-editorial-20261106.css');

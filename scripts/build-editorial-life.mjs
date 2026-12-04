@@ -75,7 +75,7 @@ const transformHome=html=>{
   const services=[
     {href:'/today/',label:'날씨',icon:'<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'},
     {href:'/finance/markets/',label:'증권',icon:'<path d="m3 17 7-7 4 4 7-8M15 6h6v6"/>'},
-    {href:'/finance/markets/',label:'코인',icon:'<path d="M10 3v18M14 3v18M7 7h8a3 3 0 0 1 0 6H8h8a3 3 0 0 1 0 6H7"/>'},
+    {href:'/support/housing-benefit-2026/#life-housing-benefit-tool',label:'주거급여',icon:'<path d="m3 10 9-7 9 7v11H3V10ZM9 21v-7h6v7"/>'},
     {href:'/finance/loan-payment/',label:'계산기',icon:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2"/>'},
     {href:'/food/',label:'먹거리',icon:'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 21V3c3 2 4 6 4 10h-4"/>'},
     {href:'/finance/savings/',label:'금리비교',icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'},
@@ -92,7 +92,7 @@ const transformHome=html=>{
   ];
   // Editorial first, navigation second: a single six-item discoverability row.
   // All other services remain linked in a lower page directory, not a nested drawer.
-  const primaryOrder=['날씨','금리비교','계산기','지원금','핫딜',readiness.realEstate?'분양정보':'자동차'];
+  const primaryOrder=['날씨','금리비교','계산기','지원금','주거급여',readiness.realEstate?'분양정보':'자동차'];
   const primary=primaryOrder.map(label=>services.find(item=>item.label===label));
   const secondary=services.filter(item=>!primaryOrder.includes(item.label));
   check(primary.length===6&&primary.every(Boolean)&&secondary.length===6,
@@ -185,7 +185,10 @@ const transformHome=html=>{
   const tools=[
     {href:'/finance/loan-payment/',title:'대출 이자 계산',description:'월 상환액 · 총이자'},
     {href:'/finance/savings-calculator/',title:'적금 만기 계산',description:'납입액 · 이자 · 세후 수령액'},
-    {href:'/tools/car-cost/',title:'자동차 유지비',description:'주행거리 · 연료비 · 유지비'}
+    {href:'/tools/car-cost/',title:'자동차 유지비',description:'주행거리 · 연료비 · 유지비'},
+    {href:'/support/housing-benefit-2026/#life-housing-benefit-tool',title:'주거급여 예상액',description:'보증금 · 월세 · 소득인정액'},
+    {href:'/car/car-inspection-period/#life-inspection-date-tool',title:'자동차 검사기간',description:'검사 만료일 · 지연일수 · 과태료 구간'},
+    {href:'/support/disabled-child-allowance-2026/#life-disabled-child-benefit-tool',title:'장애아동수당 비교',description:'가구 조건별 지원액 확인'}
   ];
   const toolLinks=tools.map((item,index)=>'<a class="life-home-tool-link" href="'+item.href+'">'
     +'<span class="life-home-tool-number">0'+(index+1)+'</span>'
@@ -200,7 +203,7 @@ const transformHome=html=>{
   html=html.replace(lowerNavAnchor,more+lowerNavAnchor);
   const toolAnchor='<details class="compact-explore compact-latest"';
   check(html.includes(toolAnchor),'latest articles missing for tool placement');
-  html=html.replace(toolAnchor,toolSection+toolAnchor);
+  html=html.replace(more,toolSection+more);
 
   // The old Tenping sponsorship section has been deleted. The final
   // homepage still retains one existing Coupang unit below the article archive.
