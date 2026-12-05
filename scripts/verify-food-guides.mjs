@@ -152,13 +152,24 @@ for(const guide of model.guides){
     'live affiliate product placeholders and manual reload missing '+guide.slug);
   check(html.includes('관련 상품 영역에 도착하면 상품을 불러옵니다.'),
     'food guide must not show a fake loading state before viewport exposure '+guide.slug);
-  check(html.includes('id="food-shopping"')&&
-    html.includes('href="#food-shopping"'),
-    'shopping section should be reachable from the article table of contents '+guide.slug);
+  // Keep commerce outside the Article/articleBody and after all source
+  // citations and related reading. The editorial TOC must contain only
+  // editorial sections, not shopping.
   const shoppingPosition=html.indexOf('id="food-shopping"');
-  const thirdSectionPosition=html.indexOf('<h2>'+guide.sections[2].title+'</h2>');
-  check(shoppingPosition>=0&&thirdSectionPosition>shoppingPosition,
-    'shopping hidden too far below recipe or table '+guide.slug);
+  const articleStart=html.indexOf('<article class="food-guide"');
+  const articleEnd=html.indexOf('</article>',articleStart);
+  const sourcesPosition=html.indexOf('class="food-guide-sources"',articleStart);
+  const relatedPosition=html.indexOf('class="food-guide-related"',articleStart);
+  const faqPosition=html.indexOf('class="food-guide-section food-guide-faq"',articleStart);
+  check(articleStart>=0&&faqPosition>articleStart&&sourcesPosition>faqPosition&&relatedPosition>sourcesPosition&&articleEnd>relatedPosition&&shoppingPosition>articleEnd,
+    'affiliate panel must follow full article, FAQ, sources and related guides '+guide.slug);
+  check(!html.includes('href="#food-shopping"')&&!html.slice(articleStart,articleEnd).includes('data-food-guide-products'),
+    'affiliate navigation/content mixed into editorial article '+guide.slug);
+  check(html.indexOf('제휴 링크로 구매하면 수수료를 받을 수 있습니다.',shoppingPosition)>shoppingPosition&&
+    html.indexOf('제휴 링크로 구매하면 수수료를 받을 수 있습니다.',shoppingPosition)<html.indexOf('data-food-shop-results',shoppingPosition),
+    'affiliate disclosure must appear before product cards '+guide.slug);
+  check(html.includes('id="food-guide-shop-heading">관련 상품 (제휴)</h2>'),
+    'shopping must be clearly identified as affiliate '+guide.slug);
   check(html.includes('src="/food-guide-products.js?v='+shopHash+'"'),
     'live ADPICK script not cache-versioned '+guide.slug);
   check(html.includes('href="/deals/?q='+encodeURIComponent(guide.shoppingQuery)+'&amp;src=food"'),
@@ -252,4 +263,4 @@ for(const guide of model.guides){
 }
 check((food.match(/class="food-guide-index-link"/g)||[]).length===model.guides.length,
   'all current guides must appear on food index');
-console.log('[food-guides-qa] PASS: '+model.guides.length+' sourced food articles with live ADPICK products, tracked fallback searches, secure affiliate links, SEO, and mobile styles.');
+console.log('[food-guides-qa] PASS: '+model.guides.length+' sourced food articles with affiliate products strictly outside editorial content, pre-product disclosure, tracked fallback searches, SEO, and mobile styles.');

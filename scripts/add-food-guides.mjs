@@ -88,23 +88,22 @@ for(const guide of [...dataset.guides].sort((a,b)=>(b.publishedAt||dataset.publi
   for(const section of guide.sections){
     section.visual=guide.visuals.find(x=>x.placement===section.title)||null;
   }
-  const navLinks=guide.sections.map((section,i)=>
-    '<a href="#food-'+encodeURIComponent(section.title)+'">'+esc(section.title)+'</a>'
-    +(i===1?'<a href="#food-shopping">관련 상품</a>':'')).join('');
+  const navLinks=guide.sections.map(section=>
+    '<a href="#food-'+encodeURIComponent(section.title)+'">'+esc(section.title)+'</a>').join('');
   const contents='<nav class="food-guide-contents" aria-label="이 글의 목차"><strong>바로가기</strong>'
     +'<div>'+navLinks+'</div></nav>';
   const takeaway='<ul class="food-guide-highlights">'
     +guide.summaryPoints.map(point=>'<li>'+esc(point)+'</li>').join('')+'</ul>';
   const shopping='<section class="food-guide-shop" id="food-shopping" aria-labelledby="food-guide-shop-heading" '
     +'data-food-guide-products="'+esc(shopQuery)+'">'
-    +'<div class="food-shop-heading"><h2 id="food-guide-shop-heading">관련 상품</h2></div>'
+    +'<div class="food-shop-heading"><h2 id="food-guide-shop-heading">관련 상품 (제휴)</h2></div>'
+    +'<p class="food-shop-disclosure">제휴 링크로 구매하면 수수료를 받을 수 있습니다.</p>'
     +'<p class="food-shop-status" data-food-shop-status role="status">관련 상품 영역에 도착하면 상품을 불러옵니다.</p>'
     +'<div class="food-shop-list" data-food-shop-results aria-live="polite"></div>'
     +'<div class="food-shop-actions">'
     +'<a class="food-shop-search-link" href="/deals/?q='+encodeURIComponent(shopQuery)+'&amp;src=food">상품 더 찾아보기</a>'
     +'<button class="food-shop-retry" type="button" data-food-shop-retry hidden>다시 불러오기</button>'
     +'</div>'
-    +'<p class="food-shop-disclosure">제휴 링크로 구매하면 수수료를 받을 수 있습니다.</p>'
     +'</section>';
   const facts='<dl class="food-guide-facts">'+guide.facts.map(([name,value])=>
     '<div><dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>';
@@ -120,14 +119,14 @@ for(const guide of [...dataset.guides].sort((a,b)=>(b.publishedAt||dataset.publi
     +'<time datetime="'+publication+'">'+publication.replace(/-/g,'.')+'</time></header>'
     +figure(hero,true)+facts+takeaway+contents
     +'<div class="food-guide-content" itemprop="articleBody">'
-    +guide.sections.map((section,i)=>renderSection(section)+(i===1?shopping:'')).join('')+faq
+    +guide.sections.map(section=>renderSection(section)).join('')+faq
     +'</div>'
     +'<section class="food-guide-sources"><h2>참고 자료</h2><ul>'
     +sourceList(guide)+'</ul></section>'
     +'<nav class="food-guide-related" aria-label="관련 글">'
     +'<a href="/food/">제철음식 전체</a>'
     +'<a href="/food/'+esc(guide.related)+'/">'+esc(guide.relatedLabel)+'</a></nav>'
-    +'</article></div>';
+    +'</article>'+shopping+'</div>';
   let html=read('food/index.html');
   check(html.includes('<header class="site-header">'),'food page template missing site header');
   const seo=[
