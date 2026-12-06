@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {publishedGuideCount,requiredScenarioCount} from './published-guide-count.mjs';
+import {publishedGuideCount,includeScenario} from './published-guide-count.mjs';
 
 const CONTENT = path.resolve('content/posts');
 const ROOT = path.resolve('content');
@@ -33,8 +33,24 @@ for(const file of files) {
   }
 
   let changed=false;
+  // Bundles may already contain a retired supplementary paragraph. Remove
+  // only an exact generated block, never an independently edited source fact.
+  for(const [index,[heading,paragraph]] of entries.entries()){
+    if(includeScenario(post.slug,index))continue;
+    const block=label(heading)+'\n\n'+paragraph;
+    for(const target of [post,...(post.series?.parts||[])]){
+      if(target.body.includes(block)){
+        target.body=target.body.replace(block,'').trimEnd()+'\n';
+        changed=true;
+      }
+      if(target.body.includes(label(heading))||target.body.includes(paragraph)){
+        throw Error('Retired case differs from exact generated text: '+post.slug+' '+heading);
+      }
+    }
+  }
   if(Array.isArray(post.series?.parts)&&post.series.parts.length===3) {
     for(const [i,part] of post.series.parts.entries()) {
+      if(!includeScenario(post.slug,i))continue;
       const [heading, paragraph]=entries[i];
       const title=label(heading);
       if(!part.body.includes(title)){
@@ -44,7 +60,8 @@ for(const file of files) {
     }
     // Preserve the independently reviewed source-body paragraphs, including
     // deadline corrections that may not appear verbatim in the series parts.
-    for(const [heading,paragraph] of entries) {
+    for(const [index,[heading,paragraph]] of entries.entries()) {
+      if(!includeScenario(post.slug,index))continue;
       const title=label(heading);
       if(!post.body.includes(title)) {
         post.body=post.body.trimEnd()+'\n\n'+title+'\n\n'+paragraph+'\n';
@@ -53,7 +70,8 @@ for(const file of files) {
     }
   } else {
     // Older single-page guides do not have the three-part series field.
-    for(const [heading,paragraph] of entries) {
+    for(const [index,[heading,paragraph]] of entries.entries()) {
+      if(!includeScenario(post.slug,index))continue;
       const title=label(heading);
       if(!post.body.includes(title)){
         post.body=post.body.trimEnd()+'\n\n'+title+'\n\n'+paragraph+'\n';

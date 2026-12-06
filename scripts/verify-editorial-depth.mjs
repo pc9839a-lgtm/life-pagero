@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {publishedGuideCount,requiredScenarioCount} from './published-guide-count.mjs';
+import {publishedGuideCount,requiredScenarioCount,includeScenario} from './published-guide-count.mjs';
 
 const root=path.resolve('content');
 const dist=path.resolve('dist');
@@ -14,6 +14,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const used=new Set();
 let count=0,minLength=Infinity,totalLength=0,continuations=0;
 const lengths=[];
+const retired=[];
 for(const file of files) {
  const p=JSON.parse(fs.readFileSync(file,'utf8'));
  if(p.noindex)continue;
@@ -22,6 +23,17 @@ for(const file of files) {
  const base=path.join(dist,p.category,p.slug,'index.html');
  const html=fs.readFileSync(base,'utf8');
  for(const [index,[heading,paragraph]] of entries.entries()) {
+   if(!includeScenario(p.slug,index)){
+     retired.push({slug:p.slug,case:heading});
+     const retiredHeading=esc('실제 상황에 적용해 보기: '+heading);
+     for(const name of ['index.html','2/index.html','3/index.html']){
+       const candidate=path.join(dist,p.category,p.slug,name);
+       if(!fs.existsSync(candidate))throw Error('Missing article while checking retired case: '+candidate);
+       const published=fs.readFileSync(candidate,'utf8');
+       if(published.includes(retiredHeading)||published.includes(esc(paragraph)))throw Error('Redundant retired case remains: '+p.slug+' '+heading);
+     }
+     continue;
+   }
    if(used.has(paragraph))throw Error('Same practical content repeated in distinct articles: '+p.slug);
    used.add(paragraph);
    if(!html.includes(esc(paragraph))) {
@@ -46,5 +58,5 @@ for(const file of files) {
 }
 if(count!==publishedGuideCount||used.size!==requiredScenarioCount)throw Error('Unexpected coverage: '+count+' posts, '+used.size+' notes');
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync('artifacts/editorial-depth-audit.json',JSON.stringify({articles:count,notes:used.size,continuationCasesChecked:continuations,minVisibleCharacters:minLength,avgVisibleCharacters:Math.round(totalLength/count),shortest:lengths.sort((a,b)=>a.bodyCharacters-b.bodyCharacters).slice(0,10)},null,2)+'\n');
-console.log('[editorial-depth] Visible HTML verified on '+count+' articles and '+continuations+' continuation pages; '+used.size+' unique case texts, min visible body '+minLength+' chars, average '+Math.round(totalLength/count)+' chars.');
+fs.writeFileSync('artifacts/editorial-depth-audit.json',JSON.stringify({articles:count,notes:used.size,retiredRedundantCases:retired,continuationCasesChecked:continuations,minVisibleCharacters:minLength,avgVisibleCharacters:Math.round(totalLength/count),shortest:lengths.sort((a,b)=>a.bodyCharacters-b.bodyCharacters).slice(0,10)},null,2)+'\n');
+console.log('[editorial-depth] Visible HTML verified on '+count+' articles and '+continuations+' continuation pages; '+used.size+' retained case texts, '+retired.length+' redundant cases removed; min visible body '+minLength+' chars, average '+Math.round(totalLength/count)+' chars.');
