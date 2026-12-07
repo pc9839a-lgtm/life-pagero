@@ -14,11 +14,16 @@ export const publishedGuideCount=slugs.length;
 // Review of the four November 3 inspection guides: their original bodies
 // already contain the same steps, worked examples and decision tables.
 // Retain late-penalty case 3 (sale/scrapping) for its distinct circumstances.
-const retiredInspectionCases = Object.freeze({
+const retiredReviewedCases = Object.freeze({
   'car-inspection-period': [0,1,2],
   'car-inspection-reservation': [0,1,2],
   'car-inspection-late-penalty': [0,1],
   'car-inspection-fall-check-2026': [0,1,2],
+  // Reviewed source series already address the same eligibility, payment,
+  // application and change-reporting questions with more specific evidence.
+  'basic-pension-2026': [0,1,2],
+  'disability-allowance-2026': [0,2],
+  'child-allowance-2026': [0,1,2],
 });
-export const includeScenario=(slug,index)=>!(retiredInspectionCases[slug]||[]).includes(index);
+export const includeScenario=(slug,index)=>!(retiredReviewedCases[slug]||[]).includes(index);
 export const requiredScenarioCount=slugs.reduce((n,slug)=>n+[0,1,2].filter(i=>includeScenario(slug,i)).length,0);
