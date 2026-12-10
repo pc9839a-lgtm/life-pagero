@@ -2,6 +2,15 @@
   "lastPublishedAt": "2026-11-04",
   "items": [
     {
+      "slug": "car-recall-check-repair-reimbursement",
+      "title": "자동차 리콜 조회 방법｜무상수리 예약과 수리비 보상",
+      "category": "car",
+      "publishedAt": "2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "path": "/car/car-recall-check-repair-reimbursement/",
+      "status": "pending_deployment"
+    },
+    {
       "slug": "year-end-tax-precheck-2026",
       "title": "2026 연말정산 미리보기 12월 18일 마감·카드 사용액·예상세액 확인",
       "category": "support",
