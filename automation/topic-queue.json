@@ -129,5 +129,21 @@
       "https://www.bokjiro.go.kr/",
       "https://www.gov.kr/"
     ]
+  },
+  {
+    "id": "car-recall-check-repair-reimbursement",
+    "category": "car",
+    "title": "자동차 리콜 조회 방법｜무상수리 예약과 수리비 보상",
+    "priority": 37,
+    "status": "published",
+    "officialSources": [
+      "https://www.car.go.kr/ri/recall/list.do",
+      "https://main.kotsa.or.kr/portal/contents.do?menuCode=04030400",
+      "https://www.car.go.kr/rs/faq/list.do",
+      "https://www.law.go.kr/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=900577260",
+      "https://law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=118016"
+    ],
+    "slug": "car-recall-check-repair-reimbursement",
+    "publishedAt": "2026-12-10"
   }
 ]
