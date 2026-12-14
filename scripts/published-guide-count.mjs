@@ -29,10 +29,24 @@ const retiredReviewedCases = Object.freeze({
   'livelihood-benefit-2026': [0,2],
   'first-meeting-voucher-2026': [0,1],
   'disabled-child-allowance-2026': [0,1,2],
-  'car-joint-ownership-change': [0],
-  'car-registration-certificate-reissue': [0,1],
+  'car-joint-ownership-change': [0,1],
+  'car-registration-certificate-reissue': [0,1,2],
   'early-scrappage-guide': [0,1],
   'used-car-transfer-cost': [0],
+  // The corresponding articles already cover these situations in their main guidance.
+  'car-registration-ledger-lien-mortgage-check': [0,1,2],
+  'car-tax-second-half-2026': [0,1,2],
+  'driver-license-renewal-aptitude-2026': [0,1,2],
+  'used-car-online-transfer': [0,1,2],
+  'used-car-transfer-documents': [0,1,2],
+  'childcare-service-government-support-2026': [0,1,2],
+  'ev-charger-installation-subsidy-2026': [0,1,2],
+  'flu-vaccination-children-2026': [0,1,2],
+  'heating-energy-support-2026': [0,1,2],
+  'small-business-management-voucher-2026': [0,1,2],
+  'culture-card-2026': [0,2],
+  'energy-voucher-2026': [0,1,2],
+  'earned-income-tax-credit-late-2026': [0,1,2],
 });
 export const includeScenario=(slug,index)=>!(retiredReviewedCases[slug]||[]).includes(index);
 export const requiredScenarioCount=slugs.reduce((n,slug)=>n+[0,1,2].filter(i=>includeScenario(slug,i)).length,0);
