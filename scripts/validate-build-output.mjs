@@ -446,7 +446,11 @@ const energyVoucherPath = '/support/heating-energy-support-2026/';
 const energyVoucher = JSON.parse(fs.readFileSync(
   path.join(CONTENT_ROOT, 'support', 'heating-energy-support-2026.json'), 'utf8'
 ));
-if (energyVoucher.updatedAt !== '2026-11-14' || energyVoucher.reviewedAt !== '2026-11-14') {
+const earliestEnergyVoucherReview = '2026-11-14';
+const energyVoucherReview = energyVoucher.reviewedAt;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(energyVoucherReview) ||
+    energyVoucherReview < earliestEnergyVoucherReview ||
+    energyVoucher.updatedAt !== energyVoucherReview) {
   throw new Error('Energy voucher official-source review date reverted during content hydration');
 }
 // Production enrichment appends independently reviewed case studies to the
@@ -487,8 +491,9 @@ for (const html of [energyVoucherHtml, energyVoucherPart2]) {
     throw new Error('Energy voucher HTML still contains September-as-current guidance');
   }
 }
-if (!energyVoucherHtml.includes('"dateModified":"2026-11-14"') ||
-    !sitemap.includes('<loc>' + SITE_URL + energyVoucherPath + '</loc><lastmod>2026-11-14</lastmod>')) {
+if (!energyVoucherHtml.includes('"dateModified":"' + energyVoucherReview + '"') ||
+    !sitemap.includes('<loc>' + SITE_URL + energyVoucherPath + '</loc><lastmod>' +
+      energyVoucherReview + '</lastmod>')) {
   throw new Error('Energy voucher structured-data and sitemap lastmod must match its verified review');
 }
 if (!energyVoucherPart2.includes('content="noindex,follow')) {
