@@ -145,5 +145,21 @@
     ],
     "slug": "car-recall-check-repair-reimbursement",
     "publishedAt": "2026-12-10"
+  },
+  {
+    "id": "subway-lost-property-police-minwon24",
+    "category": "support",
+    "topicGroup": "daily",
+    "title": "지하철 분실물 찾는 법｜경찰민원24 검색·유실물 수령",
+    "priority": 38,
+    "status": "published",
+    "officialSources": [
+      "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-201",
+      "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-001",
+      "https://mediahub.seoul.go.kr/archives/2018791",
+      "https://news.seoul.go.kr/traffic/archives/514397?listPage=3"
+    ],
+    "slug": "subway-lost-property-police-minwon24",
+    "publishedAt": "2026-12-14"
   }
 ]

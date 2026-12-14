@@ -2,6 +2,16 @@
   "lastPublishedAt": "2026-11-04",
   "items": [
     {
+      "slug": "subway-lost-property-police-minwon24",
+      "title": "지하철 분실물 찾는 법｜경찰민원24 검색·유실물 수령",
+      "category": "support",
+      "topicGroup": "daily",
+      "publishedAt": "2026-12-14",
+      "reviewedAt": "2026-12-14",
+      "path": "/support/subway-lost-property-police-minwon24/",
+      "status": "pending_deployment"
+    },
+    {
       "slug": "car-recall-check-repair-reimbursement",
       "title": "자동차 리콜 조회 방법｜무상수리 예약과 수리비 보상",
       "category": "car",
