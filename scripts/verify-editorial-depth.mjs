@@ -1,11 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {publishedGuideCount,requiredScenarioCount,includeScenario} from './published-guide-count.mjs';
+import {publishedGuideCount,requiredScenarioCount,includeScenario,scenariosFor} from './published-guide-count.mjs';
 
 const root=path.resolve('content');
 const dist=path.resolve('dist');
-const data={...JSON.parse(fs.readFileSync(path.join(root,'editorial-expansions-car.json'),'utf8')),
-...JSON.parse(fs.readFileSync(path.join(root,'editorial-expansions-support.json'),'utf8'))};
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
  const full=path.join(dir,e.name);return e.isDirectory()?walk(full):[full];
 });
@@ -18,8 +16,7 @@ const retired=[];
 for(const file of files) {
  const p=JSON.parse(fs.readFileSync(file,'utf8'));
  if(p.noindex)continue;
- const entries=data[p.slug];
- if(!Array.isArray(entries)||entries.length!==3)throw Error('Missing expansion for '+p.slug);
+ const entries = scenariosFor(p.slug);
  const base=path.join(dist,p.category,p.slug,'index.html');
  const html=fs.readFileSync(base,'utf8');
  for(const [index,[heading,paragraph]] of entries.entries()) {
