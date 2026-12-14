@@ -22,7 +22,7 @@ const retiredReviewedCases = Object.freeze({
   // Reviewed source series already address the same eligibility, payment,
   // application and change-reporting questions with more specific evidence.
   'basic-pension-2026': [0,1,2],
-  'disability-allowance-2026': [0,2],
+  'disability-allowance-2026': [0,1,2],
   'child-allowance-2026': [0,1,2],
 });
 export const includeScenario=(slug,index)=>!(retiredReviewedCases[slug]||[]).includes(index);

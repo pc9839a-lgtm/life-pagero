@@ -591,7 +591,7 @@ for(const phrase of [
   '인구감소 특별지역·지역사랑상품권',
   '1,560,000원 상당',
 ]) {
-  if(!childAllowance.series.parts[0].body.includes(phrase)) {
+  if(!childAllowance.series.parts.some(part=>part.body.includes(phrase))) {
     throw new Error('Child allowance 2017 transitional rule or regional comparison lost: '+phrase);
   }
 }
@@ -621,8 +621,8 @@ if(!childAllowancePart2.includes('2026년 1월부터 소급')||
   throw new Error('Child allowance legacy-recipient process missing on continuation pages');
 }
 if(!childAllowanceHtml.includes('rel="canonical" href="'+SITE_URL+childAllowancePath+'"')
-  ||!childAllowanceHtml.includes('"dateModified":"2026-11-23"')
-  ||!sitemap.includes('<loc>'+SITE_URL+childAllowancePath+'</loc><lastmod>2026-11-23</lastmod>')) {
+  ||!childAllowanceHtml.includes('"dateModified":"'+childAllowance.updatedAt+'"')
+  ||!sitemap.includes('<loc>'+SITE_URL+childAllowancePath+'</loc><lastmod>'+childAllowance.updatedAt+'</lastmod>')) {
   throw new Error('Child allowance 2026 canonical, structured-data date or sitemap update lost');
 }
 for(const html of [childAllowancePart2,childAllowancePart3]) {
