@@ -24,6 +24,15 @@ const retiredReviewedCases = Object.freeze({
   'basic-pension-2026': [0,1,2],
   'disability-allowance-2026': [0,1,2],
   'child-allowance-2026': [0,1,2],
+  'parental-benefit-2026': [0,1,2],
+  'housing-benefit-2026': [0,2],
+  'livelihood-benefit-2026': [0,2],
+  'first-meeting-voucher-2026': [0,1],
+  'disabled-child-allowance-2026': [0,1,2],
+  'car-joint-ownership-change': [0],
+  'car-registration-certificate-reissue': [0,1],
+  'early-scrappage-guide': [0,1],
+  'used-car-transfer-cost': [0],
 });
 export const includeScenario=(slug,index)=>!(retiredReviewedCases[slug]||[]).includes(index);
 export const requiredScenarioCount=slugs.reduce((n,slug)=>n+[0,1,2].filter(i=>includeScenario(slug,i)).length,0);

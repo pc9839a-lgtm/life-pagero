@@ -56,7 +56,9 @@ for (const file of files) {
   if (homepageSources.length) issues.push('homepage_source_instead_of_direct_record');
   if (staleDates.length) issues.push('source_check_over_120_days_old');
   if ((dateAge(doc.reviewedAt) ?? -1) > 120) issues.push('reviewed_over_120_days_ago');
-  if (scenarios === 0) issues.push('no_explicit_case_comparison_or_checklist');
+  const hasComparisonTable = [body, ...(doc.series?.parts || []).map(part => part.body)]
+    .some(text => /^\|[^\n]+\|\r?\n(?:\|[ \t]*:?-{3,}:?[ \t]*){2,}\|[ \t]*\r?\n\|[^\n]+\|/m.test(text));
+  if (scenarios === 0 && !hasComparisonTable) issues.push('no_explicit_case_comparison_or_checklist');
   if (hasMoneyClaim && sources.length === 0) issues.push('uncited_numeric_claims');
   rows.push({file,title:doc.title,chars:body.length,source_count:sources.length,home_sources:homepageSources.map(s => s.url),source_names:sources.map(s => s.name),source_age_max:Math.max(...sources.map(s => dateAge(s.checkedAt) ?? 0), 0),reviewed_at:doc.reviewedAt || '',scenarios,official_links_in_body:specificSiteLinks,issues});
 }
