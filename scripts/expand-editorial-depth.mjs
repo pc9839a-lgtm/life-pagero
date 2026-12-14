@@ -1,14 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {publishedGuideCount,includeScenario} from './published-guide-count.mjs';
+import {publishedGuideCount,includeScenario,scenariosFor} from './published-guide-count.mjs';
 
 const CONTENT = path.resolve('content/posts');
-const ROOT = path.resolve('content');
 const FEATURE = '실제 상황에 적용해 보기';
 const label = (caseTitle) => '### ' + FEATURE + ': ' + caseTitle;
 
-const load = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8'));
-const cases = { ...load('editorial-expansions-car.json'), ...load('editorial-expansions-support.json') };
 const walk = dir => fs.readdirSync(dir,{withFileTypes:true}).flatMap(ent=>{
   const full=path.join(dir,ent.name);
   return ent.isDirectory()?walk(full):[full];
@@ -19,8 +16,7 @@ let touched=0, inserted=0, short=0;
 for(const file of files) {
   const post=JSON.parse(fs.readFileSync(file,'utf8'));
   if(post.noindex) continue;
-  const entries=cases[post.slug];
-  if(!Array.isArray(entries)||entries.length!==3) throw Error('Editorial expansion missing three distinct cases for '+post.slug);
+  const entries = scenariosFor(post.slug);
   if(seen.has(post.slug)) throw Error('Duplicate slug in source: '+post.slug);
   seen.add(post.slug);
   const titles=new Set();
@@ -82,7 +78,5 @@ for(const file of files) {
   if(changed){fs.writeFileSync(file,JSON.stringify(post,null,2)+'\n');touched++;}
   if(post.body.length<5000)short++;
 }
-const unexpected=Object.keys(cases).filter(k=>!seen.has(k));
-if(unexpected.length)console.log('[editorial-depth] Source-only or superseded entries not in published build: '+unexpected.join(','));
 if(seen.size!==publishedGuideCount)throw Error('Expected '+publishedGuideCount+' published guides, found '+seen.size);
 console.log('[editorial-depth] Prepared '+seen.size+' published guides, '+inserted+' unique situation notes across '+touched+' changed files; '+short+' full source bodies remain below 5,000 characters.');
