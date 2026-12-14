@@ -47,6 +47,30 @@ const retiredReviewedCases = Object.freeze({
   'culture-card-2026': [0,2],
   'energy-voucher-2026': [0,1,2],
   'earned-income-tax-credit-late-2026': [0,1,2],
+  'passport-online-reissue-2026': [0,1,2],
+  'family-relations-certificate-types-issuance': [0,1,2],
+  'savings-deposit-preferential-interest-guide': [0,1,2],
+  'health-insurance-out-of-pocket-cap-refund': [0,1,2],
+  'official-seal-certificate-online-issuance-scope-2026': [0,1,2],
+  'national-health-examination-eligibility-booking-2026': [0,1,2],
+  'resident-id-card-reissue-online-2026': [0,1,2],
 });
-export const includeScenario=(slug,index)=>!(retiredReviewedCases[slug]||[]).includes(index);
-export const requiredScenarioCount=slugs.reduce((n,slug)=>n+[0,1,2].filter(i=>includeScenario(slug,i)).length,0);
+
+const catalog = new Map();
+for (const category of ['car', 'support']) {
+  const file = path.resolve('content', 'editorial-expansions-' + category + '.json');
+  for (const [slug, entries] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))) {
+    if (!Array.isArray(entries) || entries.length > 3 || catalog.has(slug)) {
+      throw Error('Invalid or duplicate scenario list: ' + slug);
+    }
+    catalog.set(slug, entries);
+  }
+}
+
+// Missing lists and shorter lists are valid. Each entry corresponds to its section.
+export const scenariosFor = slug => catalog.get(slug) ?? [];
+export const includeScenario = (slug, index) =>
+  index >= 0 && index < scenariosFor(slug).length &&
+  !retiredReviewedCases[slug]?.includes(index);
+export const requiredScenarioCount = slugs.reduce((count, slug) =>
+  count + scenariosFor(slug).filter((_, index) => includeScenario(slug, index)).length, 0);
