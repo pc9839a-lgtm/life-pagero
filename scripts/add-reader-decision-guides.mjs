@@ -7,24 +7,6 @@ const CONTENT=path.resolve('content/posts');
 const DIST=path.resolve('dist');
 const guides=[
   {
-    slug:'car/car-inspection-period',
-    title:'검사기간을 확인한 뒤에는?',
-    rows:[
-      ['아직 검사 가능 기간 안이라면','차량에 맞는 검사소와 예약 시 필요한 정보를 확인합니다.','car/car-inspection-reservation','예약·당일 준비물'],
-      ['이미 기간을 넘겼다면','검사 의무와 과태료 확인은 별개입니다. 먼저 지연 기간과 이후 절차를 살펴보세요.','car/car-inspection-late-penalty','기한 초과 시 처리'],
-      ['정기검사·종합검사가 헷갈린다면','차종·용도와 등록 지역 조건을 구분한 뒤 공식 조회 화면의 종류를 기준으로 판단하세요.','car/car-inspection-fall-check-2026','검사 종류 비교'],
-    ],
-  },
-  {
-    slug:'car/car-inspection-reservation',
-    title:'예약 전에 빠르게 점검할 것',
-    rows:[
-      ['차량 검사 종류가 확실하지 않다면','예약 시간을 고르기 전에 차량별 검사 종류와 유효기간을 먼저 조회하세요.','car/car-inspection-period','차량별 기간 조회'],
-      ['원하는 검사소가 예약되지 않는다면','차종별로 검사 가능한 장소가 다를 수 있습니다. 예약 조건과 대체 검사소를 확인하세요.','car/car-inspection-period','검사 종류·조건 확인'],
-      ['검사 유효기간이 이미 끝났다면','예약과 별도로 지연 과태료 고지 및 검사 완료 후 처리 사항을 확인하세요.','car/car-inspection-late-penalty','과태료·완료 후 확인'],
-    ],
-  },
-  {
     slug:'car/used-car-transfer-documents',
     title:'명의이전 방식에 따라 확인할 서류가 달라집니다',
     rows:[

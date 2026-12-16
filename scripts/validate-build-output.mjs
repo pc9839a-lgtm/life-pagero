@@ -348,8 +348,6 @@ if (process.env.PUBLIC_ADSENSE_ADS_ENABLED !== 'true') {
 // Editorial value gate: practical scenario tables must appear only on canonical
 // first pages, keep the official-source review dates visible and preserve links.
 const decisionPages = [
-  'car/car-inspection-period',
-  'car/car-inspection-reservation',
   'car/used-car-transfer-documents',
   'car/used-car-transfer-cost',
   'support/child-allowance-2026',
@@ -377,6 +375,21 @@ for (const slug of decisionPages) {
       throw new Error('Decision table must not duplicate on continuation: '+slug+'/'+page);
     }
   }
+}
+// Inspection guidance is authored in the article, so the generated decision
+// table would repeat it. Confirm that the authored sections survive the build.
+for (const [slug, heading] of [
+  ['car/car-inspection-period', '조회 결과를 보고 다음 행동 고르기'],
+  ['car/car-inspection-reservation', '예약 화면에서 다음 단계로 넘어가지 않는다면'],
+]) {
+  const html = fs.readFileSync(path.join(DIST, slug, 'index.html'), 'utf8');
+  if (!html.includes(heading) || html.includes('class="reader-decision"')) {
+    throw new Error('Expected authored inspection guidance without a duplicate table: ' + slug);
+  }
+}
+const retiredInspectionPath = 'car/car-inspection-fall-check-2026';
+if (sitemap.includes('/' + retiredInspectionPath + '/') || fs.existsSync(path.join(DIST, retiredInspectionPath, 'index.html'))) {
+  throw new Error('Retired inspection guide must only be served through the redirect');
 }
 const policy=fs.readFileSync(path.join(DIST,'editorial-standards','index.html'),'utf8');
 if (!policy.includes('작성·검수 기준 확인일: 2026-10-23')) {
