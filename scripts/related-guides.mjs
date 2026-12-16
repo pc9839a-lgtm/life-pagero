@@ -1,7 +1,7 @@
 // Human-curated user journeys supplement editorial keyword matching.
 // Only existing indexable articles can be selected; no fabricated links.
 export const TOPIC_JOURNEYS = [
-  ['car-inspection-period','car-inspection-reservation','car-inspection-late-penalty','car-inspection-fall-check-2026'],
+  ['car-inspection-period','car-inspection-reservation','car-inspection-late-penalty'],
   ['used-car-transfer-documents','used-car-transfer-cost','used-car-online-transfer'],
   ['child-allowance-2026','parental-benefit-2026'],
   ['basic-pension-2026','livelihood-benefit-2026','housing-benefit-2026'],
