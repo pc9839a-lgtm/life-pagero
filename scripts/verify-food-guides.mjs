@@ -249,7 +249,8 @@ for(const guide of model.guides){
     'unverified official citations missing '+guide.slug);
   check(guide.sources.every(([,url])=>
     ['www.mof.go.kr','www.foodsafetykorea.go.kr','www.rda.go.kr','www.fda.gov',
-    'www.mafra.go.kr','impfood.mfds.go.kr','nongsaro.go.kr','www.korea.kr','m.korea.kr','www.nihhs.go.kr','english.visitkorea.or.kr','mfds.go.kr','www.mfds.go.kr'].includes(new URL(url).hostname)),
+    'www.mafra.go.kr','impfood.mfds.go.kr','nongsaro.go.kr','www.nongsaro.go.kr',
+    'rda.go.kr','www.korea.kr','m.korea.kr','www.nihhs.go.kr','english.visitkorea.or.kr','mfds.go.kr','www.mfds.go.kr'].includes(new URL(url).hostname)),
     'unexpected source domain '+guide.slug);
   check(html.includes('href="/food/'+guide.related+'/"')&&slugs.has(guide.related),
     'related food guide internal link broken '+guide.slug);
