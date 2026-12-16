@@ -261,7 +261,7 @@ function writePage(post, part, pageNumber, total, baseHtml) {
 const seriesPosts = walk(CONTENT)
   .filter((file) => file.endsWith('.json'))
   .map((file) => JSON.parse(fs.readFileSync(file, 'utf8')))
-  .filter((post) => Array.isArray(post.series?.parts) && post.series.parts.length >= 2);
+  .filter((post) => !post.noindex && Array.isArray(post.series?.parts) && post.series.parts.length >= 2);
 
 for (const post of seriesPosts) {
   const baseFile = path.join(DIST, post.category, post.slug, 'index.html');
