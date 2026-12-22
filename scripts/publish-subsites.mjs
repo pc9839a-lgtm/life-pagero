@@ -29,7 +29,7 @@ const INSURANCE_FILES = [
 
 // Coway partner compliance: these terms must never appear in rendered Coway or
 // Insurance content. Insurance and Coway must also stay completely separate.
-const BANNED = ['지원금', '렌탈지원금', '현금지급', '사은품', '페이백'];
+const BANNED = ['지원금', '렌탈지원금', '현금지급', '사은품', '페이백', '캐시백'];
 
 const fail = (message) => {
   throw new Error('[subsites] ' + message);
@@ -85,10 +85,27 @@ if (!cowayHtml.includes('<link rel="canonical" href="https://pagero.kr/life/cowa
   fail('Coway canonical URL missing');
 }
 const products = JSON.parse(readText(path.join(COWAY_SOURCE, 'data/products.json')));
-for (const product of products) {
+const isPartnerUrl = (product) => {
   const url = product.partner_url;
-  if (url !== null && !/^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(url)) {
-    fail('Unexpected Coway partner_url for ' + product.id + ': ' + url);
+  if (url === null) return true;
+  if (typeof url !== 'string') return false;
+  if (/^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(url)) return true;
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  const prdno = parsed.searchParams.get('prdno');
+  return parsed.protocol === 'https:' && parsed.hostname === 'm.coway.com' &&
+    parsed.pathname === '/product/detail' && /^\d+$/.test(prdno || '') &&
+    (!product.prdno || Number(prdno) === Number(product.prdno)) &&
+    parsed.searchParams.get('userId') === '20505870' &&
+    parsed.searchParams.get('cw_namecard_id') === 'mnwwgmwe';
+};
+for (const product of products) {
+  if (!isPartnerUrl(product)) {
+    fail('Unexpected Coway partner_url for ' + product.id + ': ' + product.partner_url);
   }
 }
 

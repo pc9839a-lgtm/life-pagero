@@ -111,5 +111,5 @@ AdSense 소유권 확인과 실제 광고 노출을 분리합니다.
 
 - 상단 통합 메뉴 마지막 두 항목 `보험`(`/insurance/`), `코웨이`(`/coway/`)가 두 정적 서브사이트로 연결됩니다. 두 서비스는 서로 독립적이며 결합 할인·교차 홍보 문구를 넣지 않습니다.
 - 소스는 `public/`가 아니라 저장소 루트의 `coway/`, `insurance/`에 둡니다. 생활비서의 HTML 후처리 단계들이 `dist/`의 모든 HTML을 다시 쓰기 때문에, `scripts/publish-subsites.mjs`가 LIFE 파이프라인과 검증이 끝난 뒤 마지막 단계에서 `dist/coway/`, `dist/insurance/`로 복사합니다.
-- 코웨이: `coway/data/products.json`·`faqs.json` 수정 후 `node coway/build.mjs`로 `coway/index.html` 재생성. 금지 키워드(`지원금`, `렌탈지원금`, `현금지급`, `사은품`, `페이백`) 0건과 `partner_url: null` 정책을 빌드에서 검사합니다. → `coway/README.md`
+- 코웨이: `coway/data/products.json`·`faqs.json` 수정 후 `node coway/build.mjs`로 `coway/index.html`·`coway/guide/index.html`을 다시 생성. 금지 키워드(`지원금`, `렌탈지원금`, `현금지급`, `사은품`, `페이백`, `캐시백`) 0건과 `partner_url` 화이트리스트(`cowayshare.onelink.me/0RpM/…`, `m.coway.com/product/detail?prdno=…&userId=20505870&cw_namecard_id=mnwwgmwe`)를 빌드에서 검사합니다. → `coway/README.md`
 - 보험: `boheomplay` 정적 프런트엔드만 `/insurance/` 아래로 옮겼고, 경로는 `/insurance/...`와 `/life/` 프록시 대응 `BP_BASE`로 수정했습니다. 보드·관리자·Q&A Functions/KV는 아직 이식하지 않았습니다. → `insurance/README.md`

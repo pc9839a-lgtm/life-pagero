@@ -4,13 +4,22 @@ const app = document.getElementById('app');
 const notice = document.getElementById('aff').textContent;
 const steps = [
   ['target', '어디서 쓰세요?', [['1~2인 가구', '1-2인'], ['가족', '가족'], ['매장·사무실', '매장']]],
-  ['category', '무엇을 찾으세요?', ['정수기', '공기청정기', '비데', '매트리스', '안마의자'].map(v => [v, v])],
+  ['category', '무엇을 찾으세요?', ['정수기', '공기청정기', '비데', '매트리스', '안마의자', '주방가전'].map(v => [v, v])],
   ['pref', '어떤 방식이 좋으세요?', [['방문관리', '방문관리'], ['직접 관리', '자가관리'], ['월 요금 우선', 'price'], ['상관없어요', 'any']]]
 ];
 let answer = {}, step = 0;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const btn = (text, onClick, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = onClick; return b; };
 const won = n => n.toLocaleString('ko-KR') + '원';
+const validUrl = u => {
+  if (/^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(u || '')) return true;
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && x.hostname === 'm.coway.com' && x.pathname === '/product/detail' &&
+      /^\d+$/.test(x.searchParams.get('prdno') || '') &&
+      x.searchParams.get('userId') === '20505870' && x.searchParams.get('cw_namecard_id') === 'mnwwgmwe';
+  } catch { return false; }
+};
 const restart = () => { answer = {}; step = 0; ask(); };
 
 function ask() {
@@ -52,12 +61,13 @@ function show(index) {
   if (terms.some(m => p.monthly_fee[m])) {
     const table = el('table');
     terms.forEach(m => {
-      const fee = p.monthly_fee[m], row = table.insertRow();
-      [`${m / 12}년`, fee ? `월 ${won(fee)}` : '확인 필요', fee ? `총 ${won(fee * m)}` : ''].forEach(v => row.insertCell().textContent = v);
+      const fee = p.monthly_fee[m], total = (p.total_fee && p.total_fee[m]) || (fee ? fee * m : null), row = table.insertRow();
+      [`${m / 12}년`, fee ? `월 ${won(fee)}` : '확인 필요', total ? `총 ${won(total)}` : ''].forEach(v => row.insertCell().textContent = v);
     });
     card.append(table);
   } else card.append(el('p', 'empty', '약정별 요금은 공식 페이지에서 확인해 주세요.'));
-  if (/^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(p.partner_url || '')) {
+  if (p.promo_note) card.append(el('small', '', p.promo_note));
+  if (validUrl(p.partner_url)) {
     const a = el('a', 'btn', '공식 상세/신청 바로가기');
     a.href = p.partner_url; a.target = '_blank'; a.rel = 'sponsored noopener'; card.append(a);
   } else card.append(el('span', 'btn off', '신청 링크 준비 중'));

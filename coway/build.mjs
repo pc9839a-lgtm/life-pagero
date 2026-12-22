@@ -6,7 +6,15 @@ const { faqs, business } = JSON.parse(read('./data/faqs.json'));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const won = n => n.toLocaleString('ko-KR') + '원';
-const validUrl = u => /^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(u || '');
+const validUrl = u => {
+  if (/^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(u || '')) return true;
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && x.hostname === 'm.coway.com' && x.pathname === '/product/detail' &&
+      /^\d+$/.test(x.searchParams.get('prdno') || '') &&
+      x.searchParams.get('userId') === '20505870' && x.searchParams.get('cw_namecard_id') === 'mnwwgmwe';
+  } catch { return false; }
+};
 const link = u => validUrl(u)
   ? `<a class="btn btn-sm" href="${esc(u)}" target="_blank" rel="sponsored noopener">공식 신청</a>`
   : '<span class="pending">링크 준비 중</span>';
@@ -18,16 +26,18 @@ const CAT_ICONS = {
   '공기청정기': '<path d="M4 8h9a3 3 0 1 0-3-3"/><path d="M4 12h13a3 3 0 1 1-3 3"/><path d="M4 16h6a2.5 2.5 0 1 1-2.5 2.5"/>',
   '비데': '<path d="M12 3.5c2.8 3.5 4.8 6 4.8 8.9a4.8 4.8 0 0 1-9.6 0c0-2.9 2-5.4 4.8-8.9Z"/><path d="M5 19.5h14"/>',
   '매트리스': '<path d="M3.5 18.5v-8"/><path d="M3.5 14.5h17v4"/><path d="M20.5 18.5v-3.5"/><rect x="5.5" y="9.5" width="5" height="5" rx="1.6"/><path d="M10.5 14.5V12h7a3 3 0 0 1 3 2.5"/>',
-  '안마의자': '<path d="M7 4.5h7a2.5 2.5 0 0 1 2.5 2.5v6H7V4.5Z"/><path d="M7 13h10l2.5 4H9a2 2 0 0 1-2-2v-2Z"/><path d="M5 20h14"/><path d="M8 20v-2"/><path d="M16 20v-2"/>'
+  '안마의자': '<path d="M7 4.5h7a2.5 2.5 0 0 1 2.5 2.5v6H7V4.5Z"/><path d="M7 13h10l2.5 4H9a2 2 0 0 1-2-2v-2Z"/><path d="M5 20h14"/><path d="M8 20v-2"/><path d="M16 20v-2"/>',
+  '주방가전': '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.7"/><circle cx="15.5" cy="10" r="1.7"/><circle cx="12" cy="15" r="1.7"/>'
 };
 const catIcon = c => svg(CAT_ICONS[c] || CAT_ICONS['정수기']);
 
 const feeCell = (p, m) => {
   const v = p.monthly_fee[m];
-  return v
-    ? `<td class="fee-cell"><strong class="fee-monthly">월 ${won(v)}</strong><span class="fee-total">총 ${won(v * m)}</span></td>`
-    : '<td class="fee-cell"><span class="pending">공식 페이지 확인</span></td>';
+  const total = (p.total_fee && p.total_fee[m]) || (v ? v * m : null);
+  if (!v && !total) return '<td class="fee-cell"><span class="pending">공식 페이지 확인</span></td>';
+  return `<td class="fee-cell">${v ? `<strong class="fee-monthly">월 ${won(v)}</strong>` : ''}${total ? `<span class="fee-total">총 ${won(total)}</span>` : ''}</td>`;
 };
+const hasFee = p => Object.values(p.monthly_fee).some(Boolean);
 
 const table = () => `<div class="table-card">
   <div class="scroll-hint">${svg('<path d="M4 12h16"/><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/>', 'hint-ico')}표를 좌우로 밀어 3·5·6·7년 약정을 모두 확인하세요</div>
@@ -36,7 +46,7 @@ const table = () => `<div class="table-card">
       <thead><tr><th scope="col">품목</th><th scope="col">모델</th><th scope="col">관리방식</th><th scope="col">3년</th><th scope="col">5년</th><th scope="col">6년</th><th scope="col">7년</th><th scope="col">신청</th></tr></thead>
       <tbody>${products.map(p => `<tr>
         <td><span class="cat-tag">${esc(p.category)}</span></td>
-        <th scope="row"><span class="model-name">${esc(p.name)}</span></th>
+        <th scope="row"><span class="model-name">${esc(p.name)}</span>${p.promo_note && !hasFee(p) ? `<small class="model-note">${esc(p.promo_note)}</small>` : ''}</th>
         <td><div class="badge-row">${p.care_types.map(c => `<span class="badge badge-care">${esc(c)}</span>`).join('')}</div></td>
         ${[36, 60, 72, 84].map(m => feeCell(p, m)).join('')}
         <td class="apply-cell">${link(p.partner_url)}</td>
@@ -72,7 +82,7 @@ const blocks = {
 };
 const pages = ['./index.html', './guide/index.html'].map(f => [f, Object.entries(blocks).reduce((h, [k, v]) =>
   h.replace(new RegExp(`<!--${k}-->[\\s\\S]*?<!--/${k}-->`), () => `<!--${k}-->${v}<!--/${k}-->`), read(f))]);
-const banned = [['지원', '금'], ['현금', '지급'], ['사은', '품'], ['페이', '백'], ['캐시백 ', '보장']].map(a => a.join(''));
+const banned = ['지원금', '렌탈지원금', '현금지급', '사은품', '페이백', '캐시백'];
 const all = pages.map(p => p[1]).join('') + read('./app.js') + read('./style.css');
 const hit = banned.filter(w => all.includes(w));
 if (hit.length) { console.error('금지 키워드 발견:', hit); process.exit(1); }
