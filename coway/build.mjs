@@ -70,13 +70,11 @@ const blocks = {
   DATA: `<script type="application/json" id="data">${json(products)}</script>`,
   LD: `<script type="application/ld+json">${json({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) })}</script>`
 };
-let html = read('./index.html');
-for (const [k, v] of Object.entries(blocks))
-  html = html.replace(new RegExp(`<!--${k}-->[\\s\\S]*?<!--/${k}-->`), () => `<!--${k}-->${v}<!--/${k}-->`);
-
+const pages = ['./index.html', './guide/index.html'].map(f => [f, Object.entries(blocks).reduce((h, [k, v]) =>
+  h.replace(new RegExp(`<!--${k}-->[\\s\\S]*?<!--/${k}-->`), () => `<!--${k}-->${v}<!--/${k}-->`), read(f))]);
 const banned = [['지원', '금'], ['현금', '지급'], ['사은', '품'], ['페이', '백'], ['캐시백 ', '보장']].map(a => a.join(''));
-const all = html + read('./app.js') + read('./style.css');
+const all = pages.map(p => p[1]).join('') + read('./app.js') + read('./style.css');
 const hit = banned.filter(w => all.includes(w));
 if (hit.length) { console.error('금지 키워드 발견:', hit); process.exit(1); }
-writeFileSync(new URL('./index.html', import.meta.url), html);
+pages.forEach(([f, h]) => writeFileSync(new URL(f, import.meta.url), h));
 console.log(`완료: 모델 ${products.length}개, FAQ ${faqs.length}개`);

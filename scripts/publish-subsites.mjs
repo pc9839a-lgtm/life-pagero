@@ -16,7 +16,7 @@ const DIST = path.resolve(ROOT, 'dist');
 const COWAY_SOURCE = path.resolve(ROOT, 'coway');
 const INSURANCE_SOURCE = path.resolve(ROOT, 'insurance');
 
-const COWAY_FILES = ['index.html', 'style.css', 'app.js'];
+const COWAY_FILES = ['index.html', 'guide/index.html', 'style.css', 'app.js'];
 const INSURANCE_FILES = [
   'index.html',
   'about/index.html',
