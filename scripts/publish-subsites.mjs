@@ -104,10 +104,35 @@ for (const [label, dir] of [['coway', cowayDist], ['insurance', insuranceDist]])
 }
 
 // Keep the two services fully independent: no cross-benefit linkage.
+// The shared LIFE global menu (rendered by scripts/unify-global-navigation.mjs)
+// links to both static sub-sites (보험 /insurance/, 코웨이 /coway/). That single
+// navigation block is shared site chrome, not cross-benefit copy, so verify it
+// matches the LIFE homepage menu exactly and strip it before scanning Coway
+// assets for any other Insurance wording.
+const globalNavPattern = /<nav\b[^>]*\bclass="main-nav"[^>]*>[\s\S]*?<\/nav>/;
+const lifeHomeHtml = readText(path.join(DIST, 'index.html'));
+const lifeNavMatch = lifeHomeHtml.match(globalNavPattern);
+if (!lifeNavMatch) fail('LIFE global navigation missing in dist/index.html');
+const canonicalNav = lifeNavMatch[0];
+const normalizedNav = nav => nav.replace(/ aria-current="page"/g, '').replace(/>\s+</g, '><').trim();
 for (const file of walk(cowayDist)) {
-  const content = readText(file);
+  const relative = path.relative(DIST, file);
+  let content = readText(file);
+  if (file.endsWith('index.html')) {
+    const navs = [...content.matchAll(new RegExp(globalNavPattern.source, 'g'))];
+    if (navs.length !== 1) fail('Coway unified navigation missing in ' + relative);
+    const nav = navs[0][0];
+    if (normalizedNav(nav) !== normalizedNav(canonicalNav)) {
+      fail('Coway navigation differs from LIFE global menu in ' + relative);
+    }
+    const currentCount = (nav.match(/ aria-current="page"/g) || []).length;
+    if (currentCount !== 1 || !nav.includes('<a href="/coway/" aria-current="page">코웨이</a>')) {
+      fail('Coway navigation must mark 코웨이 as the only active item in ' + relative);
+    }
+    content = content.replace(globalNavPattern, '');
+  }
   if (/보험|insurance/i.test(content)) {
-    fail('Insurance wording leaked into Coway asset ' + path.relative(DIST, file));
+    fail('Insurance wording leaked into Coway asset ' + relative);
   }
 }
 for (const file of walk(insuranceDist)) {

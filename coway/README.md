@@ -20,5 +20,10 @@
 ## 메모
 
 - canonical / `og:url`: `https://pagero.kr/life/coway/`
+- 상단에는 생활비서 통합 메뉴(`<nav class="main-nav">`, 10개 항목)를 그대로 두고
+  `코웨이` 항목만 `aria-current="page"`로 표시합니다. 메뉴의 모든 `href`는 루트 기준
+  경로(`/`, `/today/`, …)라서 `*.pages.dev/coway/`와 `pagero.kr/life/coway/` 프록시
+  재작성(`/life/…`)에서 모두 동작합니다.
 - 이 페이지는 코웨이 공식 홈페이지가 아니며, 보험 서브사이트(`/insurance/`)와
-  아무런 결합 할인·교차 홍보 문구가 없습니다.
+  아무런 결합 할인·교차 홍보 문구가 없습니다. `scripts/publish-subsites.mjs`는
+  통합 메뉴 블록을 제외한 코웨이 자산 전체에서 보험 관련 문구를 금지합니다.
