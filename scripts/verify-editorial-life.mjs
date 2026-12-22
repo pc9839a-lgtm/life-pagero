@@ -23,6 +23,8 @@ const pages=walk(DIST).filter(p=>p.endsWith('.html'));
 let checked=0,articles=0;
 for(const absolute of pages){
   const relative=path.relative(DIST,absolute).replaceAll(path.sep,'/');
+  // Static Coway/Insurance sub-sites are outside the LIFE editorial shell.
+  if(relative.startsWith('coway/')||relative.startsWith('insurance/'))continue;
   const html=fs.readFileSync(absolute,'utf8');
   if(!html.includes('<header class="site-header">'))continue;
   check(html.includes('class="life-modern life-editorial '),
@@ -160,11 +162,11 @@ for(const [file,id] of [
 check(!home.includes('class="modern-sponsored-area"'),
   'Retired sponsor section must be fully removed from homepage');
 const editorialStyle=read('life-editorial-20261106.css');
-check(editorialStyle.includes('.life-editorial .nav-inner{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))') &&
+check(editorialStyle.includes('.life-editorial .nav-inner{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))') &&
       editorialStyle.includes('.life-editorial .nav-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))') &&
       editorialStyle.includes('.life-editorial.life-modern-home .main-nav{display:block}') &&
       editorialStyle.includes('.life-editorial .life-header-search-toggle{display:flex}'),
-  'sitewide navigation must be one-row desktop, 4x2 mobile and visible on the homepage');
+  'sitewide navigation must be one-row 10-item desktop, 4-column mobile and visible on the homepage');
 check(!editorialStyle.includes('.life-editorial.life-modern-home .header-search,.life-editorial.life-modern-home .main-nav{display:none}') &&
       !editorialStyle.includes('overflow-x:auto;scrollbar-width:none;justify-content:flex-start') &&
       !editorialStyle.includes('touch-action:pan-x;scroll-padding-inline'),

@@ -7,7 +7,8 @@ const readiness=publicServiceReadiness();
 const EXPECTED=[
   ['/', '홈'], ['/today/','오늘'], readiness.events?['/events/','축제·행사']:['/car/','자동차'],
   ['/food/','먹거리'], ['/deals/','핫딜'], ['/finance/','금융'],
-  readiness.realEstate?['/real-estate/','분양정보']:['/support/','정부지원'], ['/topics/','생활정보']
+  readiness.realEstate?['/real-estate/','분양정보']:['/support/','정부지원'], ['/topics/','생활정보'],
+  ['/insurance/','보험'], ['/coway/','코웨이']
 ];
 const read=relative=>fs.readFileSync(path.join(DIST,relative),'utf8');
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(ent=>{
@@ -30,7 +31,10 @@ for(const absolute of walk(DIST).filter(p=>p.endsWith('.html'))){
     const [wantHref,wantLabel]=EXPECTED[i];
     if(href!==wantHref || label!==wantLabel)fail('menu order/link/label '+i,relative);
     const target=path.join(DIST,href==='/'?'index.html':href.slice(1)+'index.html');
-    if(!fs.existsSync(target))fail('broken destination '+href,relative);
+    // Coway/Insurance are static sub-site sources copied into dist by
+    // publish-subsites.mjs after the LIFE navigation pass.
+    const subsiteSource=path.join(process.cwd(),href.slice(1),'index.html');
+    if(!fs.existsSync(target) && !fs.existsSync(subsiteSource))fail('broken destination '+href,relative);
     if(current)selected++;
   });
   const pathname=relative==='index.html'?'/':('/'+relative.replace(/index\.html$/,''));
@@ -45,6 +49,8 @@ for(const absolute of walk(DIST).filter(p=>p.endsWith('.html'))){
   else if(pathname.startsWith('/real-estate/'))want=readiness.realEstate?6:-1;
   else if(pathname.startsWith('/support/'))want=readiness.realEstate?7:6;
   else if(pathname.startsWith('/topics/'))want=7;
+  else if(pathname.startsWith('/insurance/'))want=8;
+  else if(pathname.startsWith('/coway/'))want=9;
   const currentIndices=entries.flatMap((entry,i)=>entry[2]?[i]:[]);
   if(currentIndices.length!==(want<0?0:1) || (want>=0&&currentIndices[0]!==want))
     fail('active section selection',relative);
@@ -95,4 +101,4 @@ if(!read('sitemap.xml').includes('<loc>https://pagero.kr/life/topics/</loc>')) {
 if(!JSON.parse(read('search-index.json')).some(e=>e.url==='/topics/')) {
   fail('Topics missing from local search index','search-index.json');
 }
-console.log('[nav-qa] '+checked+' pages share eight live-service links; readiness='+JSON.stringify(readiness));
+console.log('[nav-qa] '+checked+' pages share '+EXPECTED.length+' live-service links; readiness='+JSON.stringify(readiness));

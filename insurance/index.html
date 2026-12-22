@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>보험플레이 | 보험 질문 게시판</title>
+  <meta name="description" content="실비보험, 암보험, 유병자보험, 부모님 보험 등 보험 질문을 게시판 형식으로 확인하고 남길 수 있는 보험플레이입니다." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://pagero.kr/life/insurance/" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="보험플레이" />
+  <meta property="og:title" content="보험플레이 | 보험 질문 게시판" />
+  <meta property="og:description" content="보험 질문을 게시판에서 확인하고 남겨보세요." />
+  <meta property="og:url" content="https://pagero.kr/life/insurance/" />
+  <meta property="og:image" content="https://pagero.kr/life/og-default.svg" />
+<meta property="og:image:secure_url" content="https://pagero.kr/life/og-default.svg" />
+<meta name="twitter:image" content="https://pagero.kr/life/og-default.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="/insurance/assets/css/styles.css?v=20260710-center-sections" />
+  <style>
+    body{padding-bottom:116px;background:#fff;color:#111}
+    .site-header{background:rgba(255,255,255,.86);backdrop-filter:blur(14px)}
+
+    .insurance-hero{min-height:800px;background:#f5f3ef;border-bottom:1px solid #e5e1da;display:grid;place-items:center;text-align:center;overflow:hidden;position:relative;padding:92px 0 86px}
+    .insurance-hero:before{content:'';position:absolute;inset:auto 0 0;height:240px;background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.72))}
+    .insurance-hero:after{content:'';position:absolute;left:50%;top:52%;width:680px;height:680px;transform:translate(-50%,-50%);border:1px solid rgba(17,17,17,.045);border-radius:50%;box-shadow:0 0 0 90px rgba(255,255,255,.16),0 0 0 180px rgba(255,255,255,.11);animation:heroHalo 12s ease-in-out infinite}
+    .insurance-hero-inner{position:relative;z-index:1;display:grid;justify-items:center}
+    .insurance-hero-mark{display:inline-flex;align-items:center;justify-content:center;margin-bottom:20px;padding:8px 14px;border:1px solid #ded9d1;border-radius:999px;background:rgba(255,255,255,.52);color:#666;font-size:13px;font-weight:900;letter-spacing:.12em;opacity:0;animation:fadeUp .75s ease forwards .05s}
+    .insurance-hero h1{margin:0 auto;font-size:clamp(54px,8vw,92px);line-height:.98;letter-spacing:-.085em;color:#111;text-align:center;opacity:0;animation:fadeUp .85s cubic-bezier(.16,1,.3,1) forwards .18s}
+    .insurance-hero p{margin:24px auto 0;max-width:680px;color:#555;font-size:20px;line-height:1.75;text-align:center;opacity:0;animation:fadeUp .85s cubic-bezier(.16,1,.3,1) forwards .34s}
+    .insurance-object{position:relative;width:min(760px,92vw);height:330px;margin:56px auto 0;opacity:0;animation:objectIn .9s cubic-bezier(.16,1,.3,1) forwards .52s}
+    .insurance-shield{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:300px;height:300px;border:1px solid #ded9d1;border-radius:48% 48% 42% 42%;background:rgba(255,255,255,.22);animation:shieldBreath 6s ease-in-out infinite}
+    .insurance-doc{position:absolute;left:50%;top:42px;transform:translateX(-50%);width:min(430px,76vw);padding:28px 30px 26px;border:1px solid #ddd8d0;border-radius:26px;background:#fff;box-shadow:0 28px 70px rgba(17,17,17,.09);text-align:left;animation:docFloat 5.8s ease-in-out infinite}
+    .insurance-doc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #eeeae4}
+    .insurance-doc-head strong{font-size:19px;letter-spacing:-.04em}.insurance-doc-head span{font-size:12px;color:#777;font-weight:900}
+    .insurance-check{display:grid;gap:13px}.insurance-check div{display:flex;align-items:center;gap:12px;color:#333;font-size:15px;font-weight:750;opacity:0;transform:translateY(8px);animation:checkIn .55s ease forwards}.insurance-check div:nth-child(1){animation-delay:1s}.insurance-check div:nth-child(2){animation-delay:1.14s}.insurance-check div:nth-child(3){animation-delay:1.28s}
+    .insurance-check i{width:22px;height:22px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
+    .insurance-mini{position:absolute;background:#fff;border:1px solid #e0dbd3;border-radius:18px;padding:15px 18px;box-shadow:0 18px 44px rgba(17,17,17,.075);font-size:14px;font-weight:900;color:#222;opacity:0;animation:miniIn .7s cubic-bezier(.16,1,.3,1) forwards, miniFloat 5.4s ease-in-out infinite}
+    .insurance-mini small{display:block;margin-top:4px;color:#777;font-size:12px;font-weight:700}.mini-a{left:12px;top:96px;animation-delay:.82s,1.55s}.mini-b{right:14px;top:110px;animation-delay:.9s,1.7s}.mini-c{left:78px;bottom:28px;animation-delay:1s,1.9s}.mini-d{right:68px;bottom:32px;animation-delay:1.08s,2.1s}
+    .insurance-question{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(360px,82vw);padding:16px 18px;border:1px solid #ddd8d0;border-radius:999px;background:#fff;color:#333;font-size:15px;font-weight:850;box-shadow:0 20px 50px rgba(17,17,17,.075);opacity:0;animation:questionIn .75s cubic-bezier(.16,1,.3,1) forwards 1.18s, questionFloat 5.2s ease-in-out infinite 2s}
+
+    .center-section{position:relative;overflow:hidden;text-align:center;border-bottom:1px solid #e7e3dd}
+    .center-section:before{content:'';position:absolute;left:50%;top:72px;width:540px;height:540px;border-radius:50%;transform:translateX(-50%);border:1px solid rgba(17,17,17,.045);box-shadow:0 0 0 90px rgba(245,243,239,.42);pointer-events:none}
+    .section-inner{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:108px 20px 116px;display:grid;justify-items:center}
+    .section-kicker{display:inline-flex;margin-bottom:18px;color:#777;font-size:12px;font-weight:900;letter-spacing:.14em}
+    .section-title{margin:0;font-size:clamp(44px,6.4vw,78px);line-height:.98;letter-spacing:-.09em;color:#111}
+    .section-copy{margin:24px auto 0;max-width:640px;color:#555;font-size:19px;line-height:1.75;font-weight:650;letter-spacing:-.035em}
+
+    .worry-center{background:#fff}
+    .center-rail{width:min(860px,100%);margin:46px auto 0;position:relative;padding:28px;border:1px solid #e2ded8;border-radius:36px;background:#f7f5f1;box-shadow:0 32px 82px rgba(17,17,17,.065)}
+    .center-rail:after{content:'';position:absolute;right:44px;top:34px;width:210px;height:210px;border-radius:50%;border:1px solid #ded9d1;background:rgba(255,255,255,.55);animation:haloDrift 8s ease-in-out infinite}
+    .rail-row{position:relative;z-index:1;display:grid;grid-template-columns:54px 1fr auto;gap:18px;align-items:center;text-align:left;margin:0 auto 14px;padding:18px 20px;border:1px solid #e1ddd6;border-radius:22px;background:#fff;box-shadow:0 18px 44px rgba(17,17,17,.05);animation:railFloat 5.6s ease-in-out infinite;transition:transform .22s ease,box-shadow .22s ease}
+    .rail-row:last-child{margin-bottom:0}.rail-row:hover{transform:translateY(-6px);box-shadow:0 28px 66px rgba(17,17,17,.085)}
+    .rail-row:nth-child(2){animation-delay:.35s}.rail-row:nth-child(3){animation-delay:.7s}.rail-row:nth-child(4){animation-delay:1.05s}
+    .rail-no{width:48px;height:48px;border-radius:16px;background:#111;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:950}.rail-row strong{display:block;color:#111;font-size:23px;letter-spacing:-.055em}.rail-row small{display:block;margin-top:4px;color:#666;font-size:14px;font-weight:750}.rail-tag{display:inline-flex;align-items:center;height:34px;padding:0 13px;border-radius:999px;background:#111;color:#fff;font-size:12px;font-weight:900;white-space:nowrap}
+
+    .answer-center{background:#f5f3ef}
+    .qa-center-stage{width:min(900px,100%);margin:52px auto 0;position:relative;display:grid;grid-template-columns:1fr 74px 1fr;gap:18px;align-items:center}
+    .center-mock{min-height:260px;padding:30px;border:1px solid #ddd8d0;border-radius:32px;background:#fff;box-shadow:0 30px 76px rgba(17,17,17,.08);text-align:left;transition:transform .25s ease,box-shadow .25s ease}
+    .center-mock:hover{transform:translateY(-7px);box-shadow:0 40px 96px rgba(17,17,17,.11)}.center-mock.dark{background:#111;color:#fff;border-color:#111}.mock-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:24px;padding-bottom:15px;border-bottom:1px solid rgba(0,0,0,.1);color:#777;font-size:13px;font-weight:900}.dark .mock-top{color:#bbb;border-color:rgba(255,255,255,.18)}.center-mock h3{margin:0;font-size:31px;line-height:1.18;letter-spacing:-.07em}.center-mock p{margin:16px 0 0;color:#555;font-size:16px;line-height:1.75}.center-mock.dark p{color:#ddd}.center-arrow{width:62px;height:62px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #ddd8d0;font-weight:950;box-shadow:0 24px 60px rgba(17,17,17,.11);animation:arrowPulse 3.4s ease-in-out infinite}
+
+    .reveal{opacity:0;transform:translateY(32px);transition:opacity .76s cubic-bezier(.16,1,.3,1),transform .76s cubic-bezier(.16,1,.3,1)}.reveal.is-visible{opacity:1;transform:translateY(0)}.reveal-delay-1{transition-delay:.08s}.reveal-delay-2{transition-delay:.16s}.reveal-delay-3{transition-delay:.24s}
+    .floating-ask{position:fixed;left:50%;bottom:24px;z-index:90;transform:translateX(-50%);height:68px;min-width:282px;padding:0 38px;border-radius:999px;background:#111;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:19px;font-weight:950;letter-spacing:-.04em;box-shadow:0 24px 68px rgba(0,0,0,.30);transition:transform .18s ease,box-shadow .18s ease,background .18s ease;animation:ctaFloat 4.6s ease-in-out infinite}.floating-ask:hover{background:#222;transform:translateX(-50%) translateY(-3px);box-shadow:0 30px 78px rgba(0,0,0,.34)}.board-row{transition:background .18s ease,transform .18s ease}.board-row:hover{transform:translateX(4px)}
+
+    #write.write-section{background:#f6f6f4!important;padding:96px 0 110px!important;border-top:1px solid #e6e3df!important;scroll-margin-top:84px}#write .write-wrap{max-width:860px!important}#write .write-card{background:#fff!important;border:1px solid #e2ded8!important;border-radius:28px!important;padding:42px!important;box-shadow:0 24px 70px rgba(17,17,17,.08)!important}#write .write-title{display:grid!important;grid-template-columns:1fr!important;text-align:center!important;gap:8px!important;margin:0 0 30px!important;padding:0 0 26px!important;border-bottom:1px solid #eeeae5!important}#write .write-title span{margin:0!important;color:#888!important;font-size:12px!important;font-weight:900!important;letter-spacing:.18em!important}#write .write-title h2{margin:0!important;font-size:38px!important;letter-spacing:-.07em!important;line-height:1.12!important}#write .write-title p{margin:6px auto 0!important;max-width:420px!important;text-align:center!important;color:#666!important;font-size:15px!important;line-height:1.65!important}#write .question-form{gap:18px!important;background:transparent!important;border:0!important;padding:0!important}#write .visibility-toggle{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;border:0!important;background:#f1f1ef!important;border-radius:18px!important;padding:6px!important}#write .visibility-toggle label{border:0!important;border-radius:14px!important;padding:15px 12px!important;background:transparent!important;color:#111!important;font-weight:900!important;transition:.18s ease!important}#write .visibility-toggle label span{color:inherit!important}#write .visibility-toggle label+label{border-left:0!important}#write .visibility-toggle label:has(input:checked){background:#111!important;color:#fff!important;box-shadow:0 10px 24px rgba(0,0,0,.14)!important}#write .visibility-toggle label:has(input:checked) span{color:#fff!important}#write .private-fields{border:1px solid #e5e0da!important;border-radius:20px!important;background:#faf9f7!important;padding:18px!important;gap:14px!important}#write .private-notice{font-size:13px!important;color:#555!important;line-height:1.6!important}#write .form-row{gap:14px!important}#write .question-form label{gap:8px!important}#write .question-form label span{font-size:13px!important;font-weight:900!important;color:#222!important}#write .question-form input,#write .question-form select,#write .question-form textarea{height:auto!important;border:1px solid #e0ddd8!important;background:#fbfbfa!important;border-radius:16px!important;padding:16px 16px!important;font-size:15px!important;outline:none!important;transition:.15s ease!important}#write .question-form textarea{min-height:150px!important;resize:vertical!important;line-height:1.7!important}#write .question-form input:focus,#write .question-form select:focus,#write .question-form textarea:focus{border-color:#111!important;background:#fff!important;box-shadow:0 0 0 4px rgba(17,17,17,.06)!important}#write .submit-button{width:100%!important;border:0!important;border-radius:18px!important;background:#111!important;color:#fff!important;padding:17px 18px!important;font-size:16px!important;font-weight:900!important;box-shadow:0 16px 36px rgba(0,0,0,.16)!important}#write .submit-button:hover{background:#2a2a2a!important}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes objectIn{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes shieldBreath{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-10px) scale(1.025)}}@keyframes docFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-12px)}}@keyframes miniIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes miniFloat{0%,100%{margin-top:0}50%{margin-top:-10px}}@keyframes questionIn{from{opacity:0;transform:translateX(-50%) translateY(18px) scale(.96)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}@keyframes questionFloat{0%,100%{margin-bottom:0}50%{margin-bottom:8px}}@keyframes checkIn{to{opacity:1;transform:translateY(0)}}@keyframes heroHalo{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.045)}}@keyframes railFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}@keyframes haloDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-16px,12px) scale(1.05)}}@keyframes arrowPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes ctaFloat{0%,100%{margin-bottom:0}50%{margin-bottom:6px}}
+    @media(max-width:900px){body{padding-bottom:96px}.insurance-hero{min-height:680px;padding:70px 0 64px}.insurance-hero h1{font-size:48px}.insurance-hero p{font-size:17px}.insurance-object{height:290px;margin-top:42px}.insurance-doc{width:min(360px,82vw);padding:24px 22px}.insurance-shield{width:240px;height:240px}.insurance-mini{display:none}.insurance-question{bottom:4px}.section-inner{padding:78px 18px}.section-title{font-size:46px}.section-copy{font-size:17px}.center-rail{padding:18px;border-radius:28px}.rail-row{grid-template-columns:44px 1fr;padding:17px}.rail-tag{grid-column:2}.rail-no{width:42px;height:42px}.qa-center-stage{grid-template-columns:1fr;gap:18px}.center-arrow{transform:rotate(90deg)}.center-mock{min-height:auto}.floating-ask{height:60px;min-width:0;width:86%;padding:0 22px;font-size:17px}#write .write-card{padding:28px 20px!important;border-radius:22px!important}#write .visibility-toggle{grid-template-columns:1fr!important}#write .form-row{grid-template-columns:1fr!important}#write .write-title h2{font-size:32px!important}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.insurance-hero-mark,.insurance-hero h1,.insurance-hero p,.insurance-object,.insurance-mini,.insurance-question,.insurance-check div,.reveal{opacity:1!important;transform:none!important}}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"보험플레이","url":"https://pagero.kr/life/insurance/","legalName":"WAYZI(보험플레이)","founder":"김도윤","taxID":"538-42-01450"}
+  </script>
+<script src="/insurance/assets/js/compliance.js?v=20260712-v4"></script><script src="/insurance/assets/js/agent-info.js?v=20260712-v1"></script></head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/insurance/" aria-label="보험플레이 홈">보험플레이</a>
+      <button class="menu-btn" type="button" aria-label="메뉴 열기" data-menu-toggle><span></span><span></span><span></span></button>
+      <nav class="nav" data-nav><a href="#board">질문게시판</a><a href="#write">질문남기기</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="insurance-hero">
+      <div class="wrap insurance-hero-inner">
+        <span class="insurance-hero-mark">보험플레이</span>
+        <h1>보험,<br />혼자 보면 어렵습니다</h1>
+        <p>실비보험, 암보험, 유병자보험, 부모님 보험까지<br />헷갈리는 보험 질문을 쉽게 남겨보세요.</p>
+        <div class="insurance-object" aria-hidden="true">
+          <div class="insurance-shield"></div>
+          <div class="insurance-doc"><div class="insurance-doc-head"><strong>보험 체크리스트</strong><span>CHECK</span></div><div class="insurance-check"><div><i>✓</i><span>실비보험 유지 여부</span></div><div><i>✓</i><span>암보험 진단비 확인</span></div><div><i>✓</i><span>부모님 보험료 점검</span></div></div></div>
+          <div class="insurance-mini mini-a">보장<small>중복 확인</small></div><div class="insurance-mini mini-b">보험료<small>줄일 항목</small></div><div class="insurance-mini mini-c">가입 가능<small>병력 기준</small></div><div class="insurance-mini mini-d">답변<small>게시글 확인</small></div>
+          <div class="insurance-question">이 보험, 유지해도 될까요?</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="center-section worry-center">
+      <div class="section-inner">
+        <span class="section-kicker reveal">INSURANCE QUESTION</span>
+        <h2 class="section-title reveal reveal-delay-1">보험료는 오르는데<br />그냥 두긴 불안합니다</h2>
+        <p class="section-copy reveal reveal-delay-2">실비보험, 암보험, 유병자보험, 부모님 보험까지<br />헷갈리는 건 그대로 물어보세요.</p>
+        <div class="center-rail reveal reveal-delay-3">
+          <article class="rail-row"><div class="rail-no">01</div><div><strong>실비보험</strong><small>또 올랐는데, 계속 유지?</small></div><span class="rail-tag">유지/전환</span></article>
+          <article class="rail-row"><div class="rail-no">02</div><div><strong>암보험</strong><small>진단비, 이 정도면 충분?</small></div><span class="rail-tag">보장금액</span></article>
+          <article class="rail-row"><div class="rail-no">03</div><div><strong>유병자보험</strong><small>병력 있어도 가입 가능?</small></div><span class="rail-tag">심사기준</span></article>
+          <article class="rail-row"><div class="rail-no">04</div><div><strong>부모님 보험</strong><small>보험료, 줄여도 괜찮을까?</small></div><span class="rail-tag">보험료</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="center-section answer-center">
+      <div class="section-inner">
+        <span class="section-kicker reveal">ASK & ANSWER</span>
+        <h2 class="section-title reveal reveal-delay-1">혼자 붙잡지 말고<br />질문으로 남기세요</h2>
+        <p class="section-copy reveal reveal-delay-2">내 상황을 남기면<br />답변은 게시글에서 확인할 수 있습니다.</p>
+        <div class="qa-center-stage reveal reveal-delay-3">
+          <article class="center-mock"><div class="mock-top"><span>QUESTION</span><span>공개 질문</span></div><h3>실비보험료가 올랐는데<br />해지해도 될까요?</h3><p>현재 보험료, 병력, 재가입 가능성을 함께 남깁니다.</p></article>
+          <div class="center-arrow">→</div>
+          <article class="center-mock dark"><div class="mock-top"><span>ANSWER</span><span>답변완료</span></div><h3>해지 전<br />재가입 가능성부터</h3><p>빠지는 보장과 다시 가입 가능 여부를 먼저 봅니다.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="board-section" id="board">
+      <div class="wrap">
+        <div class="board-toolbar">
+          <div class="board-tabs" id="boardTabs" aria-label="보험 질문 분류"><button type="button" class="is-active" data-filter="전체">전체</button><button type="button" data-filter="실비보험">실비보험</button><button type="button" data-filter="암보험">암보험</button><button type="button" data-filter="보험료">보험료</button><button type="button" data-filter="유병자보험">유병자보험</button><button type="button" data-filter="부모님 보험">부모님 보험</button><button type="button" data-filter="태아보험">태아보험</button></div>
+          <a class="write-button" href="#write">질문 남기기</a>
+        </div>
+        <div class="board-table" aria-live="polite"><div class="board-head" aria-hidden="true"><span>번호</span><span>분류</span><span>제목</span><span>상태</span><span>작성일</span></div><div class="board-list" id="boardList"><article class="board-item"><a class="board-row" href="/insurance/q/silbi-premium-increase-cancel"><span class="board-no">1007</span><span class="board-category">실비보험</span><span class="board-title">실비보험료가 2배 가까이 올랐는데 계속 유지해야 하나요?</span><span class="board-status">답변완료</span><span class="board-date">방금 전</span></a></article><article class="board-item"><a class="board-row" href="/insurance/q/diabetes-insurance-available"><span class="board-no">1006</span><span class="board-category">유병자보험</span><span class="board-title">당뇨약 복용 중인데 일반보험도 가입 가능한가요?</span><span class="board-status">답변완료</span><span class="board-date">3분 전</span></a></article><article class="board-item"><a class="board-row" href="/insurance/q/parents-insurance-review-order"><span class="board-no">1005</span><span class="board-category">부모님 보험</span><span class="board-title">60대 부모님 보험료가 너무 비싼데 어디부터 줄여야 하나요?</span><span class="board-status">답변완료</span><span class="board-date">8분 전</span></a></article><article class="board-item"><a class="board-row" href="/insurance/q/cancer-insurance-30s-needed"><span class="board-no">1004</span><span class="board-category">암보험</span><span class="board-title">30대 암보험 진단비 3천만 원이면 부족한가요?</span><span class="board-status">답변완료</span><span class="board-date">12분 전</span></a></article><article class="board-item"><a class="board-row" href="/insurance/q/reduce-insurance-premium"><span class="board-no">1003</span><span class="board-category">보험료</span><span class="board-title">월 보험료가 35만 원인데 줄여도 되는 특약이 있을까요?</span><span class="board-status">답변완료</span><span class="board-date">20분 전</span></a></article></div></div>
+      </div>
+    </section>
+
+    <section class="write-section" id="write"><div class="wrap write-wrap"><div class="write-card"><div class="write-title"><span>WRITE</span><h2>질문 남기기</h2><p>공개 질문은 게시판에 노출됩니다. 비공개 질문은 연락처를 남겨주세요.</p></div><form class="question-form" id="questionForm" method="POST" novalidate><div class="visibility-toggle" aria-label="공개 여부"><label><input type="radio" name="visibility" value="public" checked /> <span>공개 질문</span></label><label><input type="radio" name="visibility" value="private" /> <span>비공개 질문</span></label></div><div class="private-fields" id="privateFields" hidden><div class="private-notice">비공개 질문은 답변 안내를 위해 이름과 연락처를 받습니다.</div><div class="form-row"><label><span>이름 *</span><input name="private_name" id="privateNameInput" placeholder="이름" autocomplete="name" /></label><label><span>전화번호 *</span><input name="private_phone" id="privatePhoneInput" placeholder="숫자만 입력" inputmode="numeric" autocomplete="tel" /></label></div></div><div class="form-row"><label><span>분류 *</span><select name="category" required><option value="">선택</option><option>실비보험</option><option>암보험</option><option>보험료</option><option>유병자보험</option><option>부모님 보험</option><option>태아보험</option><option>운전자보험</option><option>치아보험</option><option>기타</option></select></label><label><span>닉네임</span><input name="nickname" placeholder="익명 가능" /></label></div><label><span>제목 *</span><input name="title" required maxlength="80" placeholder="예: 실비보험료가 갑자기 올랐는데 유지해야 할까요?" /></label><label><span>질문 내용 *</span><textarea name="message" required rows="5" maxlength="800" placeholder="현재 상황을 짧게 남겨주세요."></textarea></label><input class="bot-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" /><input type="hidden" name="page_url" id="landingPageInput" /><input type="hidden" name="referrer" id="referrerInput" /><input type="hidden" name="utm_source" id="utmSourceInput" /><input type="hidden" name="utm_medium" id="utmMediumInput" /><input type="hidden" name="utm_campaign" id="utmCampaignInput" /><button class="submit-button" type="submit">게시글 올리기</button><p class="form-result" id="questionResult" role="status"></p></form></div></div></section>
+  </main>
+
+  <footer class="footer"><div class="wrap footer-inner"><p><strong>WAYZI(보험플레이)</strong> · 대표 김도윤 · 사업자번호 538-42-01450</p><nav><a href="/insurance/privacy/">개인정보처리방침</a><a href="/insurance/terms/">이용약관</a></nav></div></footer>
+  <a class="floating-ask" href="#write" aria-label="내 보험 질문하기">내 보험 질문하기</a>
+  <script>(()=>{const items=Array.from(document.querySelectorAll('.reveal'));if(!items.length)return;if(!('IntersectionObserver'in window)){items.forEach((item)=>item.classList.add('is-visible'));return;}const observer=new IntersectionObserver((entries)=>{entries.forEach((entry)=>{if(!entry.isIntersecting)return;entry.target.classList.add('is-visible');observer.unobserve(entry.target);});},{threshold:.2});items.forEach((item)=>observer.observe(item));})();</script>
+  <script src="/insurance/assets/js/config.js?v=20260710-center-sections"></script>
+  <script src="/insurance/assets/js/main.js?v=20260710-center-sections"></script>
+</body>
+</html>

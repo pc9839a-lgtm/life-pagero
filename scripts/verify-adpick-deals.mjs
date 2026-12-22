@@ -47,13 +47,13 @@ const headers=fs.readFileSync(path.resolve("dist/_headers"),"utf8");
 check(headers.includes('/deals/')&&headers.includes('/adpick-deals.js')&&headers.includes('no-store'),'hotdeal cache control missing');
 check(page.includes('href="https://pagero.kr/life/deals/"'),'wrong canonical');
 check(origin.includes('grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(43px,auto)'),
-  'shared eight-item 4x2 mobile navigation grid missing');
+  'shared four-column mobile navigation grid missing');
 check(fs.existsSync(path.join(DIST,"adpick-deals.js")),'deals frontend JS missing');
 check(fs.existsSync(path.join(DIST,"adpick-deals.css")),'deals CSS missing');
 for(const relative of ["index.html","today/index.html","finance/index.html","topics/index.html","deals/index.html","food/index.html","events/index.html"]){
  const html=read(relative);
  const nav=html.match(/<nav\b[^>]*class="main-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0]||"";
- check((nav.match(/<a href=/g)||[]).length===8,'eight nav items not shown '+relative);
+ check((nav.match(/<a href=/g)||[]).length===10,'ten nav items not shown '+relative);
  check(nav.includes('<a href="/deals/"'),'nav hot deals link missing '+relative);
 }
 const realFetch=globalThis.fetch;

@@ -53,7 +53,7 @@ try{
    await page.screenshot({path:path.join(OUT,route.slug+'-'+viewport.width+'.png'),fullPage:true});
    expect(response?.status()===200,route.slug+' returned '+response?.status());
    expect(await page.locator('h1').count()===1,route.slug+' should have one heading');
-   expect(await page.locator('.main-nav a').count()===8,route.slug+' should have eight top-level routes');
+   expect(await page.locator('.main-nav a').count()===10,route.slug+' should have ten top-level routes');
    expect(await page.locator(route.main).first().isVisible(),route.slug+' main UI not visible');
    expect(await page.locator(route.item).count()>0,route.slug+' has no layout items');
    const bodyWidth=await page.evaluate(()=>document.documentElement.scrollWidth);

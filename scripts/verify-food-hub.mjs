@@ -24,7 +24,7 @@ const foodCssHash=createHash('sha256').update(read('life-food.css')).digest('hex
 check(page.includes('src="/life-food.js"')&&
   page.includes('href="/life-food.css?v='+foodCssHash+'"'),
   'food assets or current versioned CSS missing');
-check((nav.match(/<a href=/g)||[]).length===8,'eight-link navigation missing');
+check((nav.match(/<a href=/g)||[]).length===10,'ten-link navigation missing');
 check(nav.includes('<a href="/food/" aria-current="page">먹거리</a>'),'food active menu missing');
 check(read('sitemap.xml').includes('<loc>https://pagero.kr/life/food/</loc>'),'sitemap missing');
 check(JSON.parse(read('search-index.json')).some(item=>item.url==='/food/'),'search index missing');

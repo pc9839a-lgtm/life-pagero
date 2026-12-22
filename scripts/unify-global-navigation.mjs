@@ -19,7 +19,9 @@ const ITEMS=[
   readiness.realEstate
     ? {href:'/real-estate/',label:'분양정보',section:'real-estate'}
     : {href:'/support/',label:'정부지원',section:'support'},
-  {href:'/topics/',label:'생활정보',section:'topics'}
+  {href:'/topics/',label:'생활정보',section:'topics'},
+  {href:'/insurance/',label:'보험',section:'insurance'},
+  {href:'/coway/',label:'코웨이',section:'coway'}
 ];
 const esc=str=>String(str).replace(/[&<>"']/g,c=>({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -40,6 +42,8 @@ const section=pathname=>{
   if(pathname.startsWith('/real-estate/'))return readiness.realEstate?'real-estate':'';
   if(pathname.startsWith('/support/'))return readiness.realEstate?'topics':'support';
   if(pathname.startsWith('/topics/'))return 'topics';
+  if(pathname.startsWith('/insurance/'))return 'insurance';
+  if(pathname.startsWith('/coway/'))return 'coway';
   return '';
 };
 const render=active=>'<nav class="main-nav" aria-label="전체 메뉴"><div class="nav-inner">'
@@ -76,4 +80,4 @@ for(const file of files(DIST).filter(p=>p.endsWith('.html'))){
   changed++;
 }
 if(changed<140)throw Error('[nav] Too few navigation documents: '+changed);
-console.log('[nav] Eight verified-service links across '+changed+' pages; '+skipped+' non-site pages skipped. readiness='+JSON.stringify(readiness));
+console.log('[nav] '+ITEMS.length+' verified-service links across '+changed+' pages; '+skipped+' non-site pages skipped. readiness='+JSON.stringify(readiness));

@@ -78,6 +78,10 @@ check(read('today-dashboard.js').includes('box.hidden=true'),
 let canonical=0,buttons=0,assets=0;
 const missing=new Set();
 for(const filename of filenames){
+  // Standalone static sub-sites (published after the LIFE pipeline) keep their
+  // own markup and are validated by scripts/publish-subsites.mjs instead.
+  const relativeFile=path.relative(dist,filename).replaceAll(path.sep,'/');
+  if(relativeFile.startsWith('coway/')||relativeFile.startsWith('insurance/'))continue;
   const html=fs.readFileSync(filename,'utf8');
   if((html.match(/<link rel="canonical"/g)||[]).length!==1)
     throw Error('[sitewide-audit] Missing or multiple canonical: '+path.relative(dist,filename));
