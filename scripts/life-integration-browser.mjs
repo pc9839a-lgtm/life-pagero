@@ -271,7 +271,7 @@ try{
   await open('/','home-nav-interaction');
   try{
     const nav=page.locator('nav.main-nav');
-    expect(await nav.locator('a').count()===8,'home-nav-eight-services','Site navigation item count changed');
+    expect(await nav.locator('a').count()===10,'home-nav-ten-services','Site navigation item count changed');
     const finance=nav.locator('a[href$="/finance/"]');
     expect(await finance.count()===1,'home-finance-navigation-present',
       'Finance menu link unavailable');

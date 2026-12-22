@@ -72,6 +72,9 @@ const steps = [
   ['node', ['scripts/build-real-estate.mjs']],
   ['node', ['scripts/unify-global-navigation.mjs']],
   ['node', ['scripts/verify-global-navigation.mjs']],
+  // Static Coway/Insurance sub-sites join dist only after the LIFE-only HTML
+  // pipeline has finished, so LIFE passes never rewrite their markup.
+  ['node', ['scripts/publish-subsites.mjs']],
   ['node', ['scripts/verify-sitewide-clean-ui.mjs']],
   ['node', ['scripts/build-editorial-life.mjs']],
   // Visible original user utility inserted only after the content-first layout.

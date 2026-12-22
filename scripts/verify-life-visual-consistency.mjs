@@ -102,7 +102,7 @@ assert.ok(!css.estate.includes('#1450ef'),'blue estate accent still active');
 assert.ok(css.estate.includes('font-family:inherit'),'estate overrides site font');
 assert.ok(css.deals.includes('font-family:inherit'),'deals overrides site font');
 assert.ok(!css.deals.includes('background:#202833'),'inconsistent deals hero remains');
-assert.ok(css.theme.includes('.life-editorial .nav-inner{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))'),'desktop nav lost');
+assert.ok(css.theme.includes('.life-editorial .nav-inner{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))'),'desktop nav lost');
 assert.ok(css.theme.includes('.life-editorial .nav-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))'),'mobile nav lost');
 for(const file of [
  'index.html','today/index.html','events/index.html',
