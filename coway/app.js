@@ -1,66 +1,68 @@
 (() => {
 const products = JSON.parse(document.getElementById('data').textContent);
-const log = document.getElementById('log'), box = document.getElementById('choices');
+const app = document.getElementById('app');
+const notice = document.getElementById('aff').textContent;
 const steps = [
-  ['target', '어디에서 사용하시나요?', [['1~2인 가구','1-2인'],['가족','가족'],['카페·미용실·사무실','매장']]],
-  ['category', '어떤 품목을 찾으세요?', ['정수기','공기청정기','비데','매트리스','안마의자'].map(v => [v,v])],
-  ['pref', '가장 중요한 조건은 무엇인가요?', [['방문관리','방문관리'],['자가관리','자가관리'],['월 요금 낮은 순','price'],['상관없음','any']]]
+  ['target', '어디서 쓰세요?', [['1~2인 가구', '1-2인'], ['가족', '가족'], ['매장·사무실', '매장']]],
+  ['category', '무엇을 찾으세요?', ['정수기', '공기청정기', '비데', '매트리스', '안마의자'].map(v => [v, v])],
+  ['pref', '어떤 방식이 좋으세요?', [['방문관리', '방문관리'], ['직접 관리', '자가관리'], ['월 요금 우선', 'price'], ['상관없어요', 'any']]]
 ];
-let answer = {};
-const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
-const say = (text, cls='') => log.appendChild(el('div', text, 'msg ' + cls));
+let answer = {}, step = 0;
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const btn = (text, onClick, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = onClick; return b; };
 const won = n => n.toLocaleString('ko-KR') + '원';
-const validUrl = u => /^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(u || '');
-const lowest = p => Math.min(...Object.values(p.monthly_fee).filter(v => v > 0), Infinity);
+const restart = () => { answer = {}; step = 0; ask(); };
 
-function ask(i) {
-  const [key, question, options] = steps[i];
-  say(question);
-  box.replaceChildren(...options.map(([label, value]) => {
-    const b = el('button', label); b.type = 'button';
-    b.onclick = () => {
-      answer[key] = value; say(label, 'me'); box.replaceChildren();
-      setTimeout(() => i < 2 ? ask(i + 1) : result(), 250);
-    };
-    return b;
-  }));
+function ask() {
+  const [key, question, options] = steps[step];
+  const bar = el('div', 'bar'); bar.append(el('i')); bar.firstChild.style.width = `${(step + 1) / 3 * 100}%`;
+  const list = el('div', 'opts');
+  options.forEach(([label, value]) => list.append(btn(label, () => { answer[key] = value; ++step < 3 ? ask() : think(); })));
+  app.replaceChildren(bar, el('h2', '', question), list);
+  if (step) app.append(btn('이전', () => { step--; ask(); }, 'text'));
 }
 
-function card(p) {
-  const c = el('article', '', 'card');
-  c.append(el('h3', p.name), el('div', `${p.care_types.join(' · ')} / ${p.promo_note || '공식 페이지 확인'}`));
-  const t = el('table');
-  const row = (cells, tag='td') => { const r = t.insertRow(); cells.forEach(v => r.appendChild(el(tag, v))); };
-  row(['약정','월 요금','약정 총액'], 'th');
-  [36,60,72,84].forEach(m => {
-    const fee = p.monthly_fee[m];
-    row([`${m/12}년(${m}개월)`, fee ? won(fee) : '공식 페이지 확인', fee ? won(fee*m) : '공식 페이지 확인']);
-  });
-  c.append(t);
-  if (p.pros.length) c.append(el('p', '장점: ' + p.pros.join(', ')));
-  if (p.cons.length) c.append(el('p', '체크포인트: ' + p.cons.join(', ')));
-  if (validUrl(p.partner_url)) {
-    const a = el('a', '공식 상세/신청 바로가기', 'btn');
-    a.href = p.partner_url; a.target = '_blank'; a.rel = 'sponsored noopener';
-    c.append(a);
-  } else c.append(el('p', '신청 링크 준비 중'));
-  c.append(el('small', document.getElementById('aff').textContent),
-    el('small', `표기 요금은 ${p.updated_at} 공식몰 공개 기준이며, 월별 프로모션·제휴카드 조건에 따라 실제 견적은 달라질 수 있습니다.`));
-  return c;
+function think() {
+  const text = el('p', '', '조건을 확인하고 있어요');
+  const box = el('div', 'think'); box.append(el('span', 'orb'), text);
+  app.replaceChildren(box);
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!quick) ['모델을 비교하고 있어요', '약정 총액을 계산하고 있어요'].forEach((m, i) => setTimeout(() => { text.textContent = m; }, 600 * (i + 1)));
+  setTimeout(() => show(0), quick ? 0 : 1800);
 }
 
-function result() {
-  const {target, category, pref} = answer;
-  let list = products.filter(p => p.category === category);
-  const score = p => (p.targets.includes(target) ? 2 : 0) + (p.care_types.includes(pref) ? 3 : 0);
-  list.sort((a, b) => (pref === 'price' && (lowest(a) - lowest(b) || 0)) || score(b) - score(a));
-  list = list.slice(0, 3);
-  say(list.length ? `${category} 추천 모델 ${list.length}개입니다. 조건과 가까운 순서로 보여드려요.` : '등록된 모델이 없습니다.');
-  if (pref === 'price' && list.some(p => lowest(p) === Infinity)) say('요금이 확인되지 않은 모델이 있어 월 요금 순서는 정확하지 않을 수 있습니다.');
-  list.forEach(p => log.appendChild(card(p)));
-  const again = el('button', '처음부터 다시'); again.type = 'button';
-  again.onclick = () => { answer = {}; log.replaceChildren(); ask(0); };
-  box.replaceChildren(again);
+function matches() {
+  const lowest = p => Math.min(...Object.values(p.monthly_fee).filter(v => v > 0), 1e12);
+  const score = p => (p.targets.includes(answer.target) ? 2 : 0) + (p.care_types.includes(answer.pref) ? 3 : 0);
+  return products.filter(p => p.category === answer.category)
+    .sort((a, b) => (answer.pref === 'price' ? lowest(a) - lowest(b) : 0) || score(b) - score(a)).slice(0, 3);
 }
-ask(0);
+
+function show(index) {
+  const list = matches(), p = list[index];
+  if (!p) return app.replaceChildren(el('p', '', '아직 등록된 모델이 없어요.'), btn('다시 고르기', restart, 'text'));
+  const tabs = el('div', 'tabs');
+  list.forEach((_, i) => { const b = btn(i ? `대안 ${i}` : '추천', () => show(i)); b.setAttribute('aria-pressed', i === index); tabs.append(b); });
+  const card = el('article', 'card');
+  const tags = el('div', 'tags');
+  const target = steps[0][2].find(o => o[1] === answer.target)[0];
+  [p.targets.includes(answer.target) && `${target}에 맞춤`, ...p.care_types].filter(Boolean).forEach(t => tags.append(el('span', '', t)));
+  card.append(tags, el('h2', '', p.name));
+  const terms = [36, 60, 72, 84];
+  if (terms.some(m => p.monthly_fee[m])) {
+    const table = el('table');
+    terms.forEach(m => {
+      const fee = p.monthly_fee[m], row = table.insertRow();
+      [`${m / 12}년`, fee ? `월 ${won(fee)}` : '확인 필요', fee ? `총 ${won(fee * m)}` : ''].forEach(v => row.insertCell().textContent = v);
+    });
+    card.append(table);
+  } else card.append(el('p', 'empty', '약정별 요금은 공식 페이지에서 확인해 주세요.'));
+  if (/^https:\/\/cowayshare\.onelink\.me\/0RpM\/[\w-]+/.test(p.partner_url || '')) {
+    const a = el('a', 'btn', '공식 상세/신청 바로가기');
+    a.href = p.partner_url; a.target = '_blank'; a.rel = 'sponsored noopener'; card.append(a);
+  } else card.append(el('span', 'btn off', '신청 링크 준비 중'));
+  card.append(el('small', '', notice), el('small', '', `표기 요금은 ${p.updated_at} 공식몰 공개 기준이며, 월별 프로모션·제휴카드 조건에 따라 실제 견적은 달라질 수 있습니다.`));
+  app.replaceChildren(tabs, card, btn('다시 고르기', restart, 'text'));
+}
+ask();
 })();
