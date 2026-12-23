@@ -26,6 +26,12 @@ const officialLink = (p, text, cls) => {
   a.href = p.partner_url; a.target = '_blank'; a.rel = 'sponsored noopener';
   return a;
 };
+const iconOf = p => {
+  const name = p.name || '';
+  if (name.includes('얼음')) return 'ice-water';
+  if (name.includes('인덕션')) return 'induction';
+  return { '정수기': 'water', '공기청정기': 'air', '비데': 'bidet', '매트리스': 'mattress', '안마의자': 'massage', '주방가전': 'induction' }[p.category] || 'water';
+};
 const trail = document.getElementById('trail');
 const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const labelOf = i => (steps[i][2].find(o => o[1] === answer[steps[i][0]]) || [''])[0];
@@ -73,7 +79,12 @@ function show(index) {
   const tags = el('div', 'tags');
   const target = steps[0][2].find(o => o[1] === answer.target)[0];
   [p.targets.includes(answer.target) && `${target}에 맞춤`, ...p.care_types].filter(Boolean).forEach(t => tags.append(el('span', '', t)));
-  card.append(tags, el('h2', '', p.name));
+  const ico = el('span', 'card-ico');
+  const img = document.createElement('img');
+  img.src = `assets/icons/${iconOf(p)}.png`; img.alt = ''; img.width = 84; img.height = 84; img.decoding = 'async';
+  ico.append(img);
+  const head = el('div', 'card-head'); head.append(ico, el('h2', '', p.name));
+  card.append(tags, head);
   const terms = [36, 60, 72, 84].filter(m => p.monthly_fee[m] || (p.total_fee && p.total_fee[m]));
   if (terms.length) {
     const grid = el('div', 'terms');

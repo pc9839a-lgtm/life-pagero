@@ -4,7 +4,16 @@
 월별 갱신용 원본 데이터(`data/products.json`, `data/faqs.json`),
 생성 스크립트(`build.mjs`)를 그대로 보관합니다.
 `scripts/publish-subsites.mjs`가 빌드 마지막에 `index.html`, `style.css`,
-`app.js`만 `dist/coway/`로 복사합니다.
+`app.js`와 `assets/`(품목 일러스트 7종 포함)를 `dist/coway/`로 복사합니다.
+
+## 품목 일러스트
+
+- `assets/icons/`의 7종 PNG(256×256, 투명 배경): `water`, `ice-water`, `air`, `bidet`,
+  `mattress`, `massage`, `induction`.
+- 홈(`index.html`)의 품목 타일 6개와 추천 카드(`app.js`)가 상대 경로 `assets/icons/...`로
+  불러옵니다. 추천 카드는 모델명에 `얼음`이 있으면 `ice-water`, `인덕션`이면 `induction`,
+  나머지는 `category` 기준(주방가전은 `induction`)으로 매칭합니다.
+- 일러스트 파일이 빠지면 `coway/build.mjs`와 `scripts/publish-subsites.mjs`가 실패합니다.
 
 ## 월별 갱신
 

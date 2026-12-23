@@ -64,12 +64,19 @@ fs.rmSync(cowayDist, { recursive: true, force: true });
 fs.rmSync(insuranceDist, { recursive: true, force: true });
 
 for (const file of COWAY_FILES) copyFile(file, COWAY_SOURCE, cowayDist);
+copyDir('assets', COWAY_SOURCE, cowayDist);
 for (const file of INSURANCE_FILES) copyFile(file, INSURANCE_SOURCE, insuranceDist);
 copyDir('assets', INSURANCE_SOURCE, insuranceDist);
 
 // Validate the published Coway/Insurance bundle before finishing the build.
 for (const required of ['index.html', 'style.css', 'app.js']) {
   if (!fs.existsSync(path.join(cowayDist, required))) fail('Coway output missing ' + required);
+}
+const COWAY_ICONS = ['water', 'ice-water', 'air', 'bidet', 'mattress', 'massage', 'induction'];
+for (const icon of COWAY_ICONS) {
+  if (!fs.existsSync(path.join(cowayDist, 'assets/icons', icon + '.png'))) {
+    fail('Coway output missing assets/icons/' + icon + '.png');
+  }
 }
 for (const required of INSURANCE_FILES) {
   if (!fs.existsSync(path.join(insuranceDist, required))) fail('Insurance output missing ' + required);
@@ -134,6 +141,7 @@ const canonicalNav = lifeNavMatch[0];
 const normalizedNav = nav => nav.replace(/ aria-current="page"/g, '').replace(/>\s+</g, '><').trim();
 for (const file of walk(cowayDist)) {
   const relative = path.relative(DIST, file);
+  if (!/\.(?:html|js|mjs|css|json|txt|xml|svg)$/i.test(file)) continue;
   let content = readText(file);
   if (file.endsWith('index.html')) {
     const navs = [...content.matchAll(new RegExp(globalNavPattern.source, 'g'))];

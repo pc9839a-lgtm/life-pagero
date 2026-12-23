@@ -1,5 +1,5 @@
 // data/*.json 수정 후 `node build.mjs` 실행 → index.html 갱신
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const products = JSON.parse(read('./data/products.json'));
 const { faqs, business } = JSON.parse(read('./data/faqs.json'));
@@ -93,5 +93,8 @@ const all = pages.map(p => p[1]).join('') + read('./app.js') + read('./style.css
 const hit = banned.filter(w => all.includes(w));
 if (hit.length) { console.error('금지 키워드 발견:', hit); process.exit(1); }
 if (all.includes('확인 필요')) { console.error('미확정 표기(확인 필요)가 렌더링 결과에 남아 있습니다'); process.exit(1); }
+const ICONS = ['water', 'ice-water', 'air', 'bidet', 'mattress', 'massage', 'induction'];
+const missingIcons = ICONS.filter(n => !existsSync(new URL(`./assets/icons/${n}.png`, import.meta.url)));
+if (missingIcons.length) { console.error('품목 일러스트 누락:', missingIcons); process.exit(1); }
 pages.forEach(([f, h]) => writeFileSync(new URL(f, import.meta.url), h));
 console.log(`완료: 모델 ${products.length}개, FAQ ${faqs.length}개`);
