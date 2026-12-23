@@ -20,6 +20,12 @@ const validUrl = u => {
       x.searchParams.get('userId') === '20505870' && x.searchParams.get('cw_namecard_id') === 'mnwwgmwe';
   } catch { return false; }
 };
+const officialLink = (p, text, cls) => {
+  if (!validUrl(p.partner_url)) return el('span', cls, text);
+  const a = el('a', cls, text);
+  a.href = p.partner_url; a.target = '_blank'; a.rel = 'sponsored noopener';
+  return a;
+};
 const restart = () => { answer = {}; step = 0; ask(); };
 
 function ask() {
@@ -57,15 +63,19 @@ function show(index) {
   const target = steps[0][2].find(o => o[1] === answer.target)[0];
   [p.targets.includes(answer.target) && `${target}에 맞춤`, ...p.care_types].filter(Boolean).forEach(t => tags.append(el('span', '', t)));
   card.append(tags, el('h2', '', p.name));
-  const terms = [36, 60, 72, 84];
-  if (terms.some(m => p.monthly_fee[m])) {
+  const terms = [36, 60, 72, 84].filter(m => p.monthly_fee[m] || (p.total_fee && p.total_fee[m]));
+  if (terms.length) {
     const table = el('table');
     terms.forEach(m => {
       const fee = p.monthly_fee[m], total = (p.total_fee && p.total_fee[m]) || (fee ? fee * m : null), row = table.insertRow();
-      [`${m / 12}년`, fee ? `월 ${won(fee)}` : '확인 필요', total ? `총 ${won(total)}` : ''].forEach(v => row.insertCell().textContent = v);
+      [`${m / 12}년`, fee ? `월 ${won(fee)}` : '', total ? `총 ${won(total)}` : ''].forEach(v => row.insertCell().textContent = v);
     });
     card.append(table);
-  } else card.append(el('p', 'empty', '약정별 요금은 공식 페이지에서 확인해 주세요.'));
+  } else {
+    const fallback = el('p', 'empty');
+    fallback.append(officialLink(p, '요금 상세 확인', 'fee-link'));
+    card.append(fallback);
+  }
   if (p.promo_note) card.append(el('small', '', p.promo_note));
   if (validUrl(p.partner_url)) {
     const a = el('a', 'btn', '공식 상세/신청 바로가기');

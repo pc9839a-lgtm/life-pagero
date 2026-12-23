@@ -34,10 +34,15 @@ const catIcon = c => svg(CAT_ICONS[c] || CAT_ICONS['정수기']);
 const feeCell = (p, m) => {
   const v = p.monthly_fee[m];
   const total = (p.total_fee && p.total_fee[m]) || (v ? v * m : null);
-  if (!v && !total) return '<td class="fee-cell"><span class="pending">공식 페이지 확인</span></td>';
+  if (!v && !total) return '<td class="fee-cell fee-empty" aria-label="미공개">—</td>';
   return `<td class="fee-cell">${v ? `<strong class="fee-monthly">월 ${won(v)}</strong>` : ''}${total ? `<span class="fee-total">총 ${won(total)}</span>` : ''}</td>`;
 };
-const hasFee = p => Object.values(p.monthly_fee).some(Boolean);
+const hasFee = p => [36, 60, 72, 84].some(m => p.monthly_fee[m] || (p.total_fee && p.total_fee[m]));
+const feeCells = p => hasFee(p)
+  ? [36, 60, 72, 84].map(m => feeCell(p, m)).join('')
+  : `<td class="fee-cell fee-none" colspan="4">${validUrl(p.partner_url)
+      ? `<a class="fee-link" href="${esc(p.partner_url)}" target="_blank" rel="sponsored noopener">요금 상세 확인</a>`
+      : '<span class="pending">요금 상세 확인</span>'}</td>`;
 
 const table = () => `<div class="table-card">
   <div class="scroll-hint">${svg('<path d="M4 12h16"/><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/>', 'hint-ico')}표를 좌우로 밀어 3·5·6·7년 약정을 모두 확인하세요</div>
@@ -48,11 +53,12 @@ const table = () => `<div class="table-card">
         <td><span class="cat-tag">${esc(p.category)}</span></td>
         <th scope="row"><span class="model-name">${esc(p.name)}</span>${p.promo_note && !hasFee(p) ? `<small class="model-note">${esc(p.promo_note)}</small>` : ''}</th>
         <td><div class="badge-row">${p.care_types.map(c => `<span class="badge badge-care">${esc(c)}</span>`).join('')}</div></td>
-        ${[36, 60, 72, 84].map(m => feeCell(p, m)).join('')}
+        ${feeCells(p)}
         <td class="apply-cell">${link(p.partner_url)}</td>
       </tr>`).join('')}</tbody>
     </table>
   </div>
+  <p class="table-note">— 는 공개된 약정 요금이 없는 항목입니다. ‘요금 상세 확인’을 누르면 공식 상세 페이지에서 옵션별 최신 요금을 볼 수 있습니다.</p>
 </div>`;
 
 const scenCell = (category, target) => {
@@ -86,5 +92,6 @@ const banned = ['지원금', '렌탈지원금', '현금지급', '사은품', '�
 const all = pages.map(p => p[1]).join('') + read('./app.js') + read('./style.css');
 const hit = banned.filter(w => all.includes(w));
 if (hit.length) { console.error('금지 키워드 발견:', hit); process.exit(1); }
+if (all.includes('확인 필요')) { console.error('미확정 표기(확인 필요)가 렌더링 결과에 남아 있습니다'); process.exit(1); }
 pages.forEach(([f, h]) => writeFileSync(new URL(f, import.meta.url), h));
 console.log(`완료: 모델 ${products.length}개, FAQ ${faqs.length}개`);
