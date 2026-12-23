@@ -42,3 +42,4 @@ footer{margin-top:40px;padding-bottom:40px;font-size:12px;color:var(--sub);text-
 .guide .scroll{overflow-x:auto}.guide .scroll table{min-width:680px}
 .fee-cell span{display:block}.faq-q,.scen-head svg,.scroll-hint svg{display:none}
 .scen-list div{display:flex;gap:12px}.scen-list dt{width:48px;color:var(--sub)}.scen-list dd{margin:0}.model-chip{display:block}
+.model-note{font-weight:400;line-height:1.45}
